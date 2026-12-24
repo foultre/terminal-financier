@@ -1,5 +1,5 @@
-/** Minimal SVG sparkline, coloured by direction over the window. */
-export function Spark({ data, w = 70, h = 16 }: { data: number[]; w?: number; h?: number }) {
+/** Minimal SVG sparkline, coloured by direction over the window unless a colour is given. */
+export function Spark({ data, w = 70, h = 18, color }: { data: number[]; w?: number; h?: number; color?: string }) {
   const v = data.filter((x) => Number.isFinite(x));
   if (v.length < 2) return <svg width={w} height={h} />;
   const min = Math.min(...v);
@@ -9,7 +9,7 @@ export function Spark({ data, w = 70, h = 16 }: { data: number[]; w?: number; h?
   const up = v[v.length - 1] >= v[0];
   return (
     <svg width={w} height={h} className="inline-block align-middle">
-      <polyline points={pts} fill="none" stroke={up ? "var(--up)" : "var(--down)"} strokeWidth="1" />
+      <polyline points={pts} fill="none" stroke={color ?? (up ? "var(--up)" : "var(--down)")} strokeWidth="1.25" />
     </svg>
   );
 }

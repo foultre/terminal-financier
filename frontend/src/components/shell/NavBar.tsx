@@ -2,34 +2,34 @@ import { MODULES } from "@/lib/commands";
 import { useTerminal } from "@/state/store";
 
 const ITEMS = MODULES.filter((m) => m.cmd !== "CMDTY" && m.cmd !== "SRC");
+const SHORT: Record<string, string> = {
+  daily: "Briefing", global: "Markets", equity: "Equities", news: "News", macro: "Economy", fixed: "Rates & bonds", etf: "ETFs & funds",
+  crypto: "Crypto", fxcmdty: "FX & commodities", cb: "Central banks", portfolio: "Portfolio", calendar: "Calendar",
+  valuation: "Valuation", alerts: "Alerts & sources",
+};
 
-/** Permanent left navigation: one row per module, with its command mnemonic and F-key. */
-export function NavBar() {
-  const active = useTerminal((s) => s.activeId);
-  const setActive = useTerminal((s) => s.setActive);
+function Item({ id, label, hint, title }: { id: string; label: string; hint?: string; title: string }) {
+  const active = useTerminal((s) => s.activeId === id);
   return (
-    <nav className="w-[132px] flex-none border-r border-line bg-[#050506] flex flex-col overflow-y-auto" aria-label="Modules">
-      {ITEMS.map((m) => (
-        <button key={m.cmd} onClick={() => setActive(m.ws)} title={`${m.label} — command ${m.cmd}${m.key ? ` / ${m.key}` : ""}`}
-          className={`flex items-center gap-1 px-1.5 h-[22px] text-left border-l-2 ${active === m.ws ? "border-amber bg-[#1a1206] text-amber" : "border-transparent text-dim hover:text-fg hover:bg-head"}`}>
-          <span className="num text-2xs w-[44px] text-amber/80">{m.cmd}</span>
-          <span className="text-xs truncate flex-1">{m.label.split(" ")[0] === "Economic" && m.cmd === "CAL" ? "Calendar" : shortLabel(m.label)}</span>
-          {m.key && <span className="text-[9px] text-mute num">{m.key}</span>}
-        </button>
-      ))}
-      <div className="mt-auto p-1.5 text-[9.5px] text-mute leading-tight border-t border-line">
-        Data: public free sources. Quotes delayed unless marked real-time. Not investment advice.
-      </div>
-    </nav>
+    <button onClick={() => useTerminal.getState().setActive(id)} title={title} aria-current={active ? "page" : undefined}
+      className={`flex items-center gap-2 px-3 h-[32px] flex-none w-full text-left text-sm border-l-2 ${active ? "border-amber bg-head text-fg font-semibold" : "border-transparent text-dim hover:text-fg hover:bg-panel"}`}>
+      <span className="truncate flex-1">{label}</span>
+      {hint && <span className="text-2xs text-mute num font-normal">{hint}</span>}
+    </button>
   );
 }
 
-function shortLabel(l: string) {
-  const map: Record<string, string> = {
-    "Daily briefing": "Briefing", "Global markets overview": "Markets", "Equity research & screener": "Equities",
-    "News & research": "News", "Economic data": "Economy", "Fixed income & yield curves": "Fixed Inc.", "ETF & funds": "ETF/Funds",
-    "Crypto markets": "Crypto", "Forex & commodities": "FX/Cmdty", "Central banks": "Central Bk", "Portfolio manager": "Portfolio",
-    "Economic & earnings calendar": "Calendar", "Valuation workspace": "Valuation", "Alerts & data sources": "Alerts/Src",
-  };
-  return map[l] ?? l;
+/** The only navigation: one row per module, then the user's own workspaces. */
+export function NavBar() {
+  const workspaces = useTerminal((s) => s.workspaces);
+  const own = workspaces.filter((w) => !w.preset);
+  const alt = (id: string) => { const i = workspaces.findIndex((w) => w.id === id); return i >= 0 && i < 9 ? ` / Alt+${i + 1}` : ""; };
+  return (
+    <nav className="w-[176px] flex-none border-r border-line flex flex-col overflow-y-auto py-1.5" aria-label="Modules" data-testid="nav">
+      {ITEMS.map((m) => <Item key={m.cmd} id={m.ws} label={SHORT[m.ws] ?? m.label} hint={m.key} title={`${m.label} — command ${m.cmd}${m.key ? ` / ${m.key}` : ""}${alt(m.ws)}`} />)}
+      {own.length > 0 && <div className="lbl px-3 pt-4 pb-1">My workspaces</div>}
+      {own.map((w) => <Item key={w.id} id={w.id} label={w.name} title={`${w.name}${alt(w.id)}`} />)}
+      <div className="mt-auto px-3 pt-3 text-2xs text-mute">Free public data, delayed unless marked real-time. Not investment advice.</div>
+    </nav>
+  );
 }

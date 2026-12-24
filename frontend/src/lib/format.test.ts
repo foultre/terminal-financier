@@ -17,7 +17,9 @@ describe("format", () => {
   it("percent, bp and big numbers", () => {
     expect(pct(1.234)).toBe("+1.23%");
     expect(pct(-0.5, 1)).toBe("-0.5%");
-    expect(bp(12.4)).toBe("+12bp");
+    expect(bp(12.4)).toBe("+12 bp");
+    expect(pct(-0.04, 1)).toBe("0.0%");
+    expect(bp(-0.2)).toBe("0 bp");
     expect(big(5.17e12)).toBe("5.17T");
     expect(big(-2.5e6, 1)).toBe("-2.5M");
   });

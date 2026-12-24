@@ -31,7 +31,7 @@ export default function Sources(_: WidgetProps) {
               {s.key_env && <span className={`chip ${s.configured ? "text-up" : "text-mute"}`} title={`Env var ${s.key_env}`}>{s.configured ? "key ✓" : s.key_required ? "KEY REQUIRED" : "key optional"}</span>}
               <span className={`ml-auto uppercase text-2xs ${H[s.health] ?? ""}`}>{LABEL[s.health] ?? s.health.replace("_", " ")}{s.feeds_total ? ` ${s.feeds_ok}/${s.feeds_total} feeds` : ""}</span>
             </div>
-            <div className="text-dim text-[11px]">{s.coverage}</div>
+            <div className="text-dim text-2xs">{s.coverage}</div>
             <div className="text-mute text-2xs">Limits: {s.limits} {s.terms && `· Terms: ${s.terms}`}</div>
             <div className="text-2xs num text-mute">calls {s.calls} · failures {s.failures} {s.avg_latency_ms != null && `· avg ${s.avg_latency_ms} ms`} {s.last_ok && `· last OK ${ago(s.last_ok)}`}
               {s.url && <a className="text-cyan ml-2" href={s.url} target="_blank" rel="noreferrer">site ↗</a>}</div>

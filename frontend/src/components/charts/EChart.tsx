@@ -3,7 +3,7 @@ import * as echarts from "echarts";
 
 export const AX = {
   axisLine: { lineStyle: { color: "#33373f" } },
-  axisLabel: { color: "#8a8f98", fontSize: 10, fontFamily: "IBM Plex Mono" },
+  axisLabel: { color: "#a3a9b4", fontSize: 12, fontFamily: "Inter" },
   splitLine: { lineStyle: { color: "#16181c" } },
 };
 export const PALETTE = ["#ff9e1b", "#4ea7ff", "#26d67b", "#b48cff", "#ff4d4d", "#5ad2f4", "#ffd23f", "#e86bb0", "#9aa3ad"];
@@ -11,7 +11,7 @@ export const TOOLTIP = {
   trigger: "axis" as const,
   backgroundColor: "#0d0f12",
   borderColor: "#33373f",
-  textStyle: { color: "#e8e6e3", fontSize: 11, fontFamily: "IBM Plex Mono" },
+  textStyle: { color: "#e8e6e3", fontSize: 12, fontFamily: "Inter" },
   axisPointer: { lineStyle: { color: "#ff9e1b", width: 1, type: "dashed" as const } },
 };
 

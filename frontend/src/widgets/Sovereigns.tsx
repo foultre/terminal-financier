@@ -14,7 +14,7 @@ export default function Sovereigns(_: WidgetProps) {
   useReportProv(q.data);
   const rows = q.data?.data ?? [];
   const option = useMemo(() => ({
-    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 } }, grid: { left: 30, right: 8, top: 22, bottom: 20 },
+    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 } }, grid: { left: 38, right: 9, top: 28, bottom: 24 },
     xAxis: { type: "time", ...AX }, yAxis: { type: "value", ...AX },
     series: rows.map((r) => ({ name: r.country, type: "line", showSymbol: false, lineStyle: { width: 1 }, data: r.history.map((p) => [p.date, p.value]) })),
   }), [rows]);
@@ -26,7 +26,7 @@ export default function Sovereigns(_: WidgetProps) {
         <thead><tr><th className="l">10Y govt</th><th>Yield</th><th>Δ1Y</th><th>vs Bund</th><th>Month</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.country}><td className="l">{r.name}</td><td className="num text-fg">{fmt(r.yield, 2)}%</td>
-            <td className={`num ${(r.chg_1y_bp ?? 0) >= 0 ? "up" : "down"}`}>{bp(r.chg_1y_bp)}</td><td className="num text-amber">{r.spread_vs_de_bp == null ? "—" : `${fmt(r.spread_vs_de_bp, 0)}bp`}</td><td className="num text-mute">{r.date.slice(0, 7)}</td></tr>
+            <td className={`num ${(r.chg_1y_bp ?? 0) >= 0 ? "up" : "down"}`}>{bp(r.chg_1y_bp)}</td><td className="num text-dim">{r.spread_vs_de_bp == null ? "—" : `${fmt(r.spread_vs_de_bp, 0)}bp`}</td><td className="num text-mute">{r.date.slice(0, 7)}</td></tr>
         ))}</tbody>
       </table>
       <div className="flex-1 min-h-[80px]"><EChart option={option as never} /></div>

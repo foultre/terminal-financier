@@ -46,20 +46,20 @@ export default function Chart({ panel }: WidgetProps) {
     <div className="flex flex-col h-full">
       <div className="toolbar">
         <form onSubmit={(e) => { e.preventDefault(); if (input) { setSymbol(input.toUpperCase()); setInput(""); } }}>
-          <input className="inp w-[90px]" placeholder={symbol} value={input} onChange={(e) => setInput(e.target.value)} aria-label="Symbol" />
+          <input className="inp w-[106px]" placeholder={symbol} value={input} onChange={(e) => setInput(e.target.value)} aria-label="Symbol" />
         </form>
         <Seg opts={RANGES.map((x) => ({ id: x.id, label: x.label }))} value={r.id as string} onChange={(v) => setCfg(panel.i, { range: v })} />
         <Seg opts={[{ id: "candles", label: "OHLC" }, { id: "line", label: "Line" }, { id: "area", label: "Mtn" }]} value={mode} onChange={(v) => setCfg(panel.i, { mode: v })} />
         <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const s = String(f.get("c") || "").toUpperCase().trim(); if (s) setCfg(panel.i, { compare: [...cmp, s].slice(0, 4) }); e.currentTarget.reset(); }}>
-          <input name="c" className="inp w-[80px]" placeholder="+ compare" aria-label="Compare with" />
+          <input name="c" className="inp w-[94px]" placeholder="+ compare" aria-label="Compare with" />
         </form>
         {cmp.map((c) => (
           <button key={c} className="chip hover:text-down" onClick={() => setCfg(panel.i, { compare: cmp.filter((x) => x !== c) })} title="remove">{c} ✕</button>
         ))}
       </div>
       {h && (
-        <div className="flex items-center gap-3 px-2 h-[18px] text-xs border-b border-line">
-          <span className="text-fg truncate max-w-[220px]">{h.name ?? h.symbol}</span>
+        <div className="flex items-center gap-3 px-2 h-[26px] text-xs border-b border-line whitespace-nowrap overflow-hidden">
+          <span className="text-fg truncate max-w-[260px]">{h.name ?? h.symbol}</span>
           <span className="num text-fg">{px(last)}</span>
           <span className="text-mute">{h.currency}</span>
           <span className="text-mute">Range</span><Pct v={first ? (last / first - 1) * 100 : null} />

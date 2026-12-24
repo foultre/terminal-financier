@@ -17,7 +17,7 @@ async function command(page, text) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.TF_BROWSER });
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 950 } });
   const page = await ctx.newPage();
   const errors = [];
@@ -31,11 +31,24 @@ async function command(page, text) {
   const active = () => page.evaluate(() => window.__terminal.getState().activeId);
 
   await page.goto(URL);
-  await step("shell renders (tape, command bar, workspace tabs, status bar)", async () => {
+  await step("shell renders (tape, command bar, navigation, status bar)", async () => {
     await page.getByTestId("command-bar").waitFor();
-    await page.getByTestId("ws-tabs").waitFor();
+    await page.getByTestId("nav").waitFor();
     await page.getByTestId("status-bar").waitFor();
     await page.getByTestId("ticker-tape").locator("button").first().waitFor({ timeout: 30000 });
+  });
+  await step("briefing: headline, 8 key figures, and a click on one opens its chart", async () => {
+    await page.locator(".brief-title").waitFor({ timeout: 60000 });
+    assert.equal(await page.locator(".brief-figure").count(), 8);
+    await page.locator(".brief-figure").first().click();
+    assert.equal(await page.evaluate(() => window.__terminal.getState().links.C), "^GSPC");
+    await page.getByRole("button", { name: "← Back" }).click();
+    assert.equal(await page.evaluate(() => window.__terminal.getState().maximized), null);
+  });
+  await step("navigation menu opens a page", async () => {
+    await page.getByTestId("nav").getByRole("button", { name: "Economy" }).click();
+    assert.equal(await active(), "macro");
+    await command(page, "WS 1");
   });
   await step("module command opens workspace (ECO -> macro)", async () => {
     await command(page, "ECO");
@@ -76,7 +89,7 @@ async function command(page, text) {
     await command(page, "NEW CHART");
     assert.equal(await page.locator(".react-grid-item").count(), before + 1);
     await page.reload();
-    await page.getByTestId("ws-tabs").waitFor();
+    await page.getByTestId("nav").waitFor();
     await page.waitForTimeout(800);
     assert.equal(await page.locator(".react-grid-item").count(), before + 1);
     await page.evaluate(() => window.__terminal.getState().resetWorkspace("daily"));

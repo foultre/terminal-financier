@@ -62,7 +62,7 @@ export default function Financials({ panel }: WidgetProps) {
     if (!d) return {};
     const r = d.ratios;
     return {
-      tooltip: TOOLTIP, legend: { textStyle: { color: "#a3a6ad", fontSize: 10 }, top: 0 }, grid: { left: 50, right: 40, top: 22, bottom: 20 },
+      tooltip: TOOLTIP, legend: { textStyle: { color: "#a3a6ad", fontSize: 12 }, top: 0 }, grid: { left: 62, right: 46, top: 28, bottom: 24 },
       xAxis: { type: "category", data: periods, ...AX },
       yAxis: [{ type: "value", ...AX, axisLabel: { ...AX.axisLabel, formatter: (v: number) => big(v, 0) } }, { type: "value", ...AX, axisLabel: { ...AX.axisLabel, formatter: "{value}%" }, splitLine: { show: false } }],
       series: [
@@ -110,7 +110,7 @@ export default function Financials({ panel }: WidgetProps) {
             <table className="dt">
               <thead><tr><th className="l">{tab === "income" ? "Income statement" : tab === "balance" ? "Balance sheet" : "Cash flow"}</th>{periods.map((p) => <th key={p}>{p}</th>)}</tr></thead>
               <tbody>{ORDER[tab].filter((k) => d.statements[tab][k]).map((k) => (
-                <tr key={k}><td className={`l ${["TotalRevenue", "GrossProfit", "OperatingIncome", "NetIncome", "TotalAssets", "StockholdersEquity", "FreeCashFlow", "OperatingCashFlow"].includes(k) ? "text-amber" : ""}`}>{LABELS[k] ?? k}{d.line_sources?.[k] && <span className="text-warn" title={d.line_sources[k]}> †</span>}</td>
+                <tr key={k}><td className={`l ${["TotalRevenue", "GrossProfit", "OperatingIncome", "NetIncome", "TotalAssets", "StockholdersEquity", "FreeCashFlow", "OperatingCashFlow"].includes(k) ? "font-semibold" : ""}`}>{LABELS[k] ?? k}{d.line_sources?.[k] && <span className="text-warn" title={d.line_sources[k]}> †</span>}</td>
                   {periods.map((p) => <td key={p} className="num">{k.endsWith("EPS") ? fmt(d.statements[tab][k][p]) : big(d.statements[tab][k][p])}</td>)}</tr>
               ))}</tbody>
             </table>

@@ -12,7 +12,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
 
 export function Seg<T extends string>({ opts, value, onChange }: { opts: (T | { id: T; label: string })[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-px">
+    <div className="seg">
       {opts.map((o) => {
         const id = typeof o === "string" ? o : o.id;
         const label = typeof o === "string" ? o : o.label;

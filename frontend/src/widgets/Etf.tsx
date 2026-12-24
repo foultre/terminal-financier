@@ -24,8 +24,8 @@ export default function Etf({ panel }: WidgetProps) {
   useReportProv(f.data);
   const d = f.data?.data;
   const pie = useMemo(() => d ? ({
-    tooltip: { trigger: "item", backgroundColor: "#0d0f12", borderColor: "#33373f", textStyle: { color: "#e8e6e3", fontSize: 11 }, formatter: "{b}: {c}%" },
-    series: [{ type: "pie", radius: ["38%", "70%"], label: { color: "#a3a6ad", fontSize: 10 }, labelLine: { length: 4, length2: 4 }, itemStyle: { borderColor: "#000", borderWidth: 1 },
+    tooltip: { trigger: "item", backgroundColor: "#0d0f12", borderColor: "#33373f", textStyle: { color: "#e8e6e3", fontSize: 12 }, formatter: "{b}: {c}%" },
+    series: [{ type: "pie", radius: ["38%", "70%"], label: { color: "#a3a6ad", fontSize: 12 }, labelLine: { length: 4, length2: 4 }, itemStyle: { borderColor: "#0d1014", borderWidth: 1 },
       data: d.sectors.map((s: any, i: number) => ({ name: s.sector, value: +s.weight.toFixed(2), itemStyle: { color: PALETTE[i % PALETTE.length] } })) }],
   }) : {}, [d]);
   return (
@@ -33,7 +33,7 @@ export default function Etf({ panel }: WidgetProps) {
       <div className="w-[48%] flex flex-col border-r border-line min-w-0">
         <div className="toolbar">
           <form onSubmit={(e) => { e.preventDefault(); if (input) { setCfg(panel.i, { symbol: input.toUpperCase() }); setInput(""); } }}>
-            <input className="inp w-[140px]" placeholder="Any ETF ticker (e.g. VWCE.DE)" value={input} onChange={(e) => setInput(e.target.value)} />
+            <input className="inp w-[165px]" placeholder="ETF, e.g. VWCE.DE" value={input} onChange={(e) => setInput(e.target.value)} />
           </form>
           <span className="text-2xs text-mute">Curated universe — click to open, ＋ to compare</span>
         </div>
@@ -64,7 +64,7 @@ export default function Etf({ panel }: WidgetProps) {
             <div className="grid grid-cols-2 gap-x-6">
               <div className="kv">
                 <div>Issuer / family</div><div>{d.family ?? d.reference?.issuer ?? NA}</div>
-                <div>Ongoing charges (TER)</div><div className="text-amber">{pct(d.ter_pct, 2, false)}</div>
+                <div>Ongoing charges (TER)</div><div className="font-semibold">{pct(d.ter_pct, 2, false)}</div>
                 <div>Total net assets</div><div>{big(d.total_assets)}</div>
                 <div>Category</div><div>{d.category ?? NA}</div>
                 <div>Legal type</div><div>{d.legal_type ?? NA}</div>
@@ -88,7 +88,7 @@ export default function Etf({ panel }: WidgetProps) {
               <div>
                 <div className="section-title">Top holdings</div>
                 {d.holdings.length === 0 ? <div className="text-mute">Not published by the source.</div> :
-                  <table className="dt"><tbody>{d.holdings.map((h: any) => <tr key={h.name}><td className="l truncate max-w-[150px]">{h.name}</td><td className="sym">{h.symbol}</td><td className="num">{fmt(h.weight, 2)}%</td></tr>)}</tbody></table>}
+                  <table className="dt"><tbody>{d.holdings.map((h: any) => <tr key={h.name}><td className="l truncate max-w-[177px]">{h.name}</td><td className="sym">{h.symbol}</td><td className="num">{fmt(h.weight, 2)}%</td></tr>)}</tbody></table>}
                 <div className="text-2xs text-mute">Top-10 weight: {fmt(d.holdings.reduce((s: number, h: any) => s + h.weight, 0), 1)}%</div>
               </div>
               <div>

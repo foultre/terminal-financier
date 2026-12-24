@@ -32,6 +32,9 @@ export interface MonitorRow {
   price: number | null;
   change: number | null;
   change_pct: number | null;
+  /** Yields only: moves in basis points. */
+  change_bp?: number | null;
+  perf_bp?: Record<string, number | null>;
   perf: Record<string, number | null>;
   spark: number[];
   currency?: string;

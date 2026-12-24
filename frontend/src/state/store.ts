@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { DEFAULT_LINKS, PRESETS, type LinkGroup, type PanelDef, type Workspace } from "@/workspace/presets";
+import { DEFAULT_LINKS, PRESETS, upgradePresets, type LinkGroup, type PanelDef, type Workspace } from "@/workspace/presets";
 import { WIDGETS } from "@/widgets/registry";
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -127,7 +127,7 @@ export const useTerminal = create<TerminalState>()(
       importWorkspaces: (incoming) =>
         set((s) => {
           const byId = new Map(s.workspaces.map((w) => [w.id, w]));
-          for (const w of incoming) {
+          for (const w of upgradePresets(incoming)) {
             const local = byId.get(w.id);
             if (!local || (w.updatedAt ?? 0) > (local.updatedAt ?? 0)) byId.set(w.id, w);
           }
@@ -141,7 +141,7 @@ export const useTerminal = create<TerminalState>()(
       partialize: (s) => ({ workspaces: s.workspaces, activeId: s.activeId, links: s.links, history: s.history, tz: s.tz }),
       merge: (persisted, current) => {
         const p = persisted as Partial<TerminalState>;
-        const ws = p.workspaces ?? [];
+        const ws = upgradePresets(p.workspaces ?? []);
         // make sure presets added in new versions appear
         const ids = new Set(ws.map((w) => w.id));
         const merged = [...ws, ...clone(PRESETS).filter((x) => !ids.has(x.id))];

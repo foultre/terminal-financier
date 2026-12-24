@@ -39,7 +39,7 @@ export default function Screener(_: WidgetProps) {
   const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   return (
     <div className="flex h-full">
-      <div className="w-[250px] flex-none border-r border-line overflow-y-auto p-1.5 space-y-1.5 text-xs">
+      <div className="w-[295px] flex-none border-r border-line overflow-y-auto p-1.5 space-y-1.5 text-xs">
         <div className="flex gap-1">
           <button className="btn btn-go flex-1" onClick={() => setRun({ ...spec })}>Run screen ▶</button>
           <button className="btn" onClick={() => { const n = prompt("Save screen as"); if (n) save.mutate(n); }}>Save</button>
@@ -52,13 +52,13 @@ export default function Screener(_: WidgetProps) {
         <div className="lbl">Country / region</div>
         <div className="flex flex-wrap gap-px">{REGIONS.map((r) => <button key={r} className={`btn !px-1.5 ${spec.regions.includes(r) ? "on" : ""}`} onClick={() => setSpec((s) => ({ ...s, regions: toggle(s.regions, r) }))}>{r}</button>)}</div>
         <div className="lbl">Sector</div>
-        <div className="flex flex-wrap gap-px">{SECTORS.map((r) => <button key={r} className={`btn !px-1 !text-[10px] !normal-case ${spec.sectors.includes(r) ? "on" : ""}`} onClick={() => setSpec((s) => ({ ...s, sectors: toggle(s.sectors, r) }))}>{r}</button>)}</div>
+        <div className="flex flex-wrap gap-px">{SECTORS.map((r) => <button key={r} className={`btn !px-1 !text-2xs !normal-case ${spec.sectors.includes(r) ? "on" : ""}`} onClick={() => setSpec((s) => ({ ...s, sectors: toggle(s.sectors, r) }))}>{r}</button>)}</div>
         <div className="lbl">Ranges (min / max)</div>
         {FIELDS.map((f) => (
           <div key={f.key} className="flex items-center gap-1">
-            <span className="w-[72px] text-dim">{f.label}</span>
-            <input className="inp w-[62px]" type="number" step="any" value={spec.ranges[f.key]?.min ?? ""} onChange={(e) => setRange(f.key, "min", e.target.value)} aria-label={`${f.label} min`} />
-            <input className="inp w-[62px]" type="number" step="any" value={spec.ranges[f.key]?.max ?? ""} onChange={(e) => setRange(f.key, "max", e.target.value)} aria-label={`${f.label} max`} />
+            <span className="w-[85px] text-dim">{f.label}</span>
+            <input className="inp w-[73px]" type="number" step="any" value={spec.ranges[f.key]?.min ?? ""} onChange={(e) => setRange(f.key, "min", e.target.value)} aria-label={`${f.label} min`} />
+            <input className="inp w-[73px]" type="number" step="any" value={spec.ranges[f.key]?.max ?? ""} onChange={(e) => setRange(f.key, "max", e.target.value)} aria-label={`${f.label} max`} />
             <span className="text-mute text-2xs">{f.unit}</span>
           </div>
         ))}
@@ -70,19 +70,19 @@ export default function Screener(_: WidgetProps) {
         <div className="disclaimer">Filters use the vendor's screening database (LTM); the P/E columns show the live quote's trailing/forward P/E, which can differ (e.g. different EPS basis). Market cap in local currency (bn). *ROIC ≈ return on total capital. Companies lacking a filtered field are excluded.</div>
       </div>
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="px-2 h-[18px] text-2xs text-dim border-b border-line flex items-center">{q.data ? `${q.data.data.total.toLocaleString()} matches · showing ${q.data.data.rows.length}` : ""}</div>
+        <div className="px-2 h-[26px] text-2xs text-dim border-b border-line flex items-center">{q.data ? `${q.data.data.total.toLocaleString()} matches · showing ${q.data.data.rows.length}` : ""}</div>
         <div className="flex-1 overflow-auto">
           {q.isLoading ? <Loading label="Screening" /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
             <DataTable rows={q.data!.data.rows} rowKey={(r) => r.symbol} onRow={(r) => setLink("A", r.symbol)} cols={[
               { key: "symbol", label: "Ticker", align: "l", render: (r) => <span className="sym">{r.symbol}</span> },
-              { key: "name", label: "Name", align: "l", render: (r) => <span className="inline-block max-w-[200px] truncate align-bottom">{r.name}</span> },
-              { key: "exchange", label: "Exch", align: "l", render: (r) => <span className="text-mute">{r.exchange}</span> },
+              { key: "name", label: "Name", align: "l", render: (r) => <span className="inline-block max-w-[236px] truncate align-bottom">{r.name}</span> },
+              { key: "exchange", hide: "l", label: "Exch", align: "l", render: (r) => <span className="text-mute">{r.exchange}</span> },
               { key: "price", label: "Last", render: (r) => <span className="num">{px(r.price)}</span> },
               { key: "change_pct", label: "1D", render: (r) => <Pct v={r.change_pct} /> },
               { key: "market_cap", label: "Mkt cap", render: (r) => <span className="num">{big(r.market_cap, 1)} <span className="text-mute">{r.currency}</span></span> },
               { key: "pe", label: "P/E", render: (r) => <span className="num">{fmt(r.pe, 1)}</span> },
               { key: "forward_pe", label: "Fwd P/E", render: (r) => <span className="num">{fmt(r.forward_pe, 1)}</span> },
-              { key: "pb", label: "P/B", render: (r) => <span className="num">{fmt(r.pb, 1)}</span> },
+              { key: "pb", hide: "l", label: "P/B", render: (r) => <span className="num">{fmt(r.pb, 1)}</span> },
               { key: "dividend_yield", label: "Yld %", render: (r) => <span className="num">{fmt(r.dividend_yield, 2)}</span> },
             ]} />
           )}

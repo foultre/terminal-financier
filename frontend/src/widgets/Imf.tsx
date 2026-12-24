@@ -22,7 +22,7 @@ export default function ImfWidget({ panel }: WidgetProps) {
     return [y - 4, y - 3, y - 2, y - 1, y, y + 1, y + 2];
   }, [d]);
   const option = useMemo(() => d ? ({
-    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 } }, grid: { left: 34, right: 8, top: 22, bottom: 20 },
+    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 } }, grid: { left: 42, right: 9, top: 28, bottom: 24 },
     xAxis: { type: "category", data: Object.keys(d.countries), ...AX }, yAxis: { type: "value", ...AX },
     series: years.slice(-4).map((y) => ({ name: `${y}${y >= new Date().getFullYear() ? "P" : ""}`, type: "bar", data: Object.keys(d.countries).map((c) => d.series[c]?.find((p) => p.year === y)?.value ?? null),
       itemStyle: y >= new Date().getFullYear() ? { opacity: 0.55 } : undefined })),

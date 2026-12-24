@@ -27,14 +27,14 @@ export default function Peers({ panel }: WidgetProps) {
       <div className="flex-1 overflow-auto">
         <DataTable rows={rows} rowKey={(r) => r.symbol} selected={symbol} onRow={(r) => setLink(panel.link ?? "A", r.symbol)} cols={[
           { key: "symbol", label: "Ticker", align: "l", render: (r) => <span className="sym">{r.symbol}</span> },
-          { key: "name", label: "Name", align: "l", render: (r) => <span className="truncate inline-block max-w-[120px] align-bottom">{r.name}</span> },
+          { key: "name", label: "Name", align: "l", render: (r) => <span className="truncate inline-block max-w-[130px] align-bottom">{r.name}</span> },
           { key: "price", label: "Last", render: (r) => <span className="num">{px(r.price)}</span> },
           { key: "change_pct", label: "1D", render: (r) => <Pct v={r.change_pct} /> },
           { key: "market_cap", label: "Mkt cap", render: (r) => <span className="num">{big(r.market_cap, 1)}</span> },
           { key: "pe", label: "P/E", render: (r) => <span className="num">{fmt(r.pe, 1)}</span> },
-          { key: "forward_pe", label: "Fwd P/E", render: (r) => <span className="num">{fmt(r.forward_pe, 1)}</span> },
-          { key: "pb", label: "P/B", render: (r) => <span className="num">{fmt(r.pb, 1)}</span> },
-          { key: "dividend_yield", label: "Yld", render: (r) => <span className="num">{fmt(r.dividend_yield, 2)}</span> },
+          { key: "forward_pe", hide: "s", label: "Fwd P/E", render: (r) => <span className="num">{fmt(r.forward_pe, 1)}</span> },
+          { key: "pb", hide: "m", label: "P/B", render: (r) => <span className="num">{fmt(r.pb, 1)}</span> },
+          { key: "dividend_yield", hide: "m", label: "Yld", render: (r) => <span className="num">{fmt(r.dividend_yield, 2)}</span> },
         ]} />
       </div>
       <div className="px-2 py-0.5 text-2xs text-dim border-t border-line">

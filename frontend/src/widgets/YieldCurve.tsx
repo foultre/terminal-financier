@@ -27,17 +27,17 @@ export default function YieldCurve({ panel }: WidgetProps) {
     if (!d?.latest) return {};
     if (view === "spread") {
       return {
-        tooltip: TOOLTIP, grid: { left: 40, right: 12, top: 14, bottom: 22 },
+        tooltip: TOOLTIP, grid: { left: 50, right: 14, top: 20, bottom: 26 },
         xAxis: { type: "category", data: d.history.map((h) => h.date), ...AX },
-        yAxis: { type: "value", ...AX, name: "bp", nameTextStyle: { color: "#6b707a", fontSize: 10 } },
+        yAxis: { type: "value", ...AX, name: "bp", nameTextStyle: { color: "#a3a9b4", fontSize: 12 } },
         series: [{ name: d.spread_label, type: "line", showSymbol: false, data: d.history.map((h) => h.spread), lineStyle: { width: 1.2, color: "#ff9e1b" }, areaStyle: { color: "rgba(255,158,27,.08)" },
           markLine: { silent: true, symbol: "none", data: [{ yAxis: 0 }], lineStyle: { color: "#6b707a" } } }],
       };
     }
     const sets = [{ k: "Latest", c: d.latest }, ...Object.entries(d.compare).map(([k, c]) => ({ k: `-${k}`, c }))];
     return {
-      tooltip: { ...TOOLTIP, trigger: "axis" }, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 } },
-      grid: { left: 36, right: 12, top: 22, bottom: 22 },
+      tooltip: { ...TOOLTIP, trigger: "axis" }, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 } },
+      grid: { left: 45, right: 14, top: 28, bottom: 26 },
       xAxis: { type: "value", ...AX, min: 0, max: 30, axisLabel: { ...AX.axisLabel, formatter: (v: number) => `${v}y` } },
       yAxis: { type: "value", scale: true, ...AX, axisLabel: { ...AX.axisLabel, formatter: "{value}%" } },
       series: sets.map((s, i) => ({
@@ -57,7 +57,7 @@ export default function YieldCurve({ panel }: WidgetProps) {
       <div className="flex flex-1 min-h-0">
         <div className="flex-1 min-w-0">{q.isLoading ? <Loading /> : q.isError && !q.data ? <ErrorState error={q.error} /> : <EChart option={option as never} />}</div>
         {d?.latest && !compact && (
-          <div className="w-[190px] flex-none overflow-auto border-l border-line">
+          <div className="w-[262px] flex-none overflow-auto border-l border-line">
             <table className="dt">
               <thead><tr><th className="l">Tenor</th><th>Yield</th>{Object.keys(d.compare).slice(0, 2).map((k) => <th key={k}>Δ{k}</th>)}</tr></thead>
               <tbody>{d.tenors.map((t) => (

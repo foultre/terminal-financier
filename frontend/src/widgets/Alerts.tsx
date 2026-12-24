@@ -53,13 +53,13 @@ export default function Alerts({ panel }: WidgetProps) {
       {!compact && (
         <div className="toolbar">
           <select className="inp" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value, value: "" })}>{Object.entries(KINDS).map(([id, x]) => <option key={id} value={id}>{x.label}</option>)}</select>
-          {k.needsSymbol && <input className="inp w-[90px]" placeholder="symbol" value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value })} />}
-          {f.kind.startsWith("crypto") && <input className="inp w-[90px]" placeholder="coingecko id" value={f.coin} onChange={(e) => setF({ ...f, coin: e.target.value })} />}
+          {k.needsSymbol && <input className="inp w-[106px]" placeholder="symbol" value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value })} />}
+          {f.kind.startsWith("crypto") && <input className="inp w-[106px]" placeholder="coingecko id" value={f.coin} onChange={(e) => setF({ ...f, coin: e.target.value })} />}
           {f.kind === "macro_release" ? (
-            <select className="inp max-w-[200px]" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })}><option value="">series…</option>{(cat.data?.series ?? []).filter((s) => !s.id.includes("imf_")).map((s) => <option key={s.id} value={s.id}>{s.country} · {s.name}</option>)}</select>
-          ) : <input className="inp w-[90px]" placeholder={k.param} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />}
+            <select className="inp max-w-[236px]" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })}><option value="">series…</option>{(cat.data?.series ?? []).filter((s) => !s.id.includes("imf_")).map((s) => <option key={s.id} value={s.id}>{s.country} · {s.name}</option>)}</select>
+          ) : <input className="inp w-[106px]" placeholder={k.param} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />}
           <span className="text-mute">{k.unit}</span>
-          <input className="inp w-[90px]" placeholder="label (opt.)" value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} />
+          <input className="inp w-[106px]" placeholder="label (opt.)" value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} />
           <label className="text-2xs text-dim flex items-center gap-1" title="Re-arm after the condition resets instead of firing once"><input type="checkbox" checked={f.repeat} onChange={(e) => setF({ ...f, repeat: e.target.checked })} />repeat</label>
           <button className="btn btn-go" onClick={create}>Create</button>
           <button className="btn" onClick={async () => { await api.post("/api/alerts/evaluate"); refresh(); }} title="Evaluate all alerts now (the engine also runs in the background)">Check now</button>
@@ -85,10 +85,10 @@ export default function Alerts({ panel }: WidgetProps) {
           </table>
         )}
         {!compact && list.length === 0 && <div className="empty">No alert yet. Examples: AAPL price ≥ 400 · ^GSPC daily change ≤ −2% · US.cpi_yoy new release · "ECB" news keyword.</div>}
-        <div className="section-title px-1 mt-1">Triggered ({(events.data ?? []).length})</div>
+        <div className="section-title px-2 mt-1">Triggered ({(events.data ?? []).length})</div>
         {(events.data ?? []).length === 0 && <div className="empty">Nothing triggered yet. The engine evaluates every minute.</div>}
         {(events.data ?? []).map((e) => (
-          <div key={e.id} className={`px-2 py-[2px] border-b border-[#14161a] ${e.seen ? "text-dim" : "text-fg"}`}>
+          <div key={e.id} className={`px-2 py-[2px] border-b border-line ${e.seen ? "text-dim" : "text-fg"}`}>
             <span className="num text-2xs text-warn mr-2">{e.triggered_at.slice(5, 16)}</span>{e.message}
           </div>
         ))}

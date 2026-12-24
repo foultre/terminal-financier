@@ -8,6 +8,8 @@ export interface Col<T> {
   align?: "l" | "r";
   width?: number;
   title?: string;
+  /** Hide the column in a panel narrower than this: "s" 540px, "m" 660px, "l" 1300px. */
+  hide?: "s" | "m" | "l";
 }
 
 /** Dense sortable table. Click a header to sort (desc -> asc -> none). */
@@ -41,7 +43,7 @@ export function DataTable<T>({ rows, cols, rowKey, onRow, selected, group, initi
       <thead>
         <tr>
           {cols.map((c) => (
-            <th key={c.key} className={`${c.align === "l" ? "l" : ""} sortable`} style={c.width ? { width: c.width } : undefined}
+            <th key={c.key} className={`${c.align === "l" ? "l" : ""} ${c.hide ? `hide-${c.hide}` : ""} sortable`} style={c.width ? { width: c.width } : undefined}
               title={c.title}
               onClick={() => setSort((s) => (!s || s.key !== c.key ? { key: c.key, dir: -1 } : s.dir === -1 ? { key: c.key, dir: 1 } : null))}>
               {c.label}{sort?.key === c.key ? (sort.dir === -1 ? " ▼" : " ▲") : ""}
@@ -60,7 +62,7 @@ export function DataTable<T>({ rows, cols, rowKey, onRow, selected, group, initi
             head,
             <tr key={k} className={`${onRow ? "clickable" : ""} ${selected === k ? "sel" : ""}`} onClick={onRow ? () => onRow(r) : undefined}>
               {cols.map((c) => (
-                <td key={c.key} className={c.align === "l" ? "l" : ""}>
+                <td key={c.key} className={`${c.align === "l" ? "l" : ""} ${c.hide ? `hide-${c.hide}` : ""}`}>
                   {c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? "—")}
                 </td>
               ))}

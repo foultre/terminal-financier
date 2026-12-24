@@ -25,7 +25,7 @@ export function PriceChart({ bars, mode = "candles", showVolume = true, sma = []
   useEffect(() => {
     if (!el.current) return;
     const c = createChart(el.current, {
-      layout: { background: { color: "transparent" }, textColor: "#8a8f98", fontFamily: "IBM Plex Mono", fontSize: 10 },
+      layout: { background: { color: "transparent" }, textColor: "#a3a9b4", fontFamily: "Inter", fontSize: 12 },
       grid: { vertLines: { color: "#121418" }, horzLines: { color: "#121418" } },
       crosshair: { mode: CrosshairMode.Normal, vertLine: { color: "#ff9e1b", style: LineStyle.Dashed, width: 1, labelBackgroundColor: "#ff9e1b" }, horzLine: { color: "#ff9e1b", style: LineStyle.Dashed, width: 1, labelBackgroundColor: "#ff9e1b" } },
       rightPriceScale: { borderColor: "#23262c" },

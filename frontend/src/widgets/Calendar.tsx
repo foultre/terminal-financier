@@ -57,7 +57,7 @@ export default function CalendarWidget({ panel }: WidgetProps) {
       <div className="flex-1 overflow-auto">
         {q.isLoading ? <Loading /> : q.isError && !q.data ? <ErrorState error={q.error} /> : (
           <table className="dt">
-            <thead><tr><th className="l">Time</th><th className="l">Ctry</th><th className="l">Event</th><th className="l">Period</th><th>Actual</th><th>Consensus</th><th>Prior</th></tr></thead>
+            <thead><tr><th className="l">Time</th><th className="l">Ctry</th><th className="l">Event</th><th className="l hide-m">Period</th><th>Actual</th><th>Consensus</th><th className="hide-s">Prior</th></tr></thead>
             <tbody>{[...byDay.entries()].map(([day, evs]) => [
               <tr key={day}><td className="group" colSpan={7}>{new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "short", year: "numeric" })} · {evs.length} events</td></tr>,
               ...evs.map((e, i) => (
@@ -65,17 +65,17 @@ export default function CalendarWidget({ panel }: WidgetProps) {
                   <td className="l num text-dim">{fmtTime(e)}</td>
                   <td className="l text-2xs">{e.type === "economic" || e.type === "central_bank" ? <span className="text-info">{e.country}</span> : <span className="sym">{e.symbol}</span>}</td>
                   <td className="l">
-                    {e.type === "central_bank" && <span className="chip text-amber border-amber/50 mr-1">CB</span>}
+                    {e.type === "central_bank" && <span className="chip text-info mr-1">CB</span>}
                     {e.type === "earnings" && <span className="chip text-violet mr-1">ERN</span>}
                     {e.type === "dividend" && <span className="chip text-up mr-1">DIV</span>}
                     {e.own && <span className="chip text-warn mr-1" title="In your watchlist or portfolio">MINE</span>}
                     {e.url ? <a className="hover:underline" href={e.url} target="_blank" rel="noreferrer">{e.title}</a> : e.title}
                     {e.timing && <span className="text-mute text-2xs ml-1">{e.timing}</span>}
                   </td>
-                  <td className="l text-dim">{e.period ?? (e.market_cap ? `cap ${big(e.market_cap, 0)}` : "")}</td>
+                  <td className="l text-dim hide-m">{e.period ?? (e.market_cap ? `cap ${big(e.market_cap, 0)}` : "")}</td>
                   <td className="num text-fg">{e.type === "earnings" ? fmt(e.eps_actual) : e.actual ?? ""}</td>
-                  <td className="num text-amber">{e.type === "earnings" ? fmt(e.eps_estimate) : e.consensus ?? ""}</td>
-                  <td className="num text-dim">{e.type === "earnings" ? (e.surprise_pct != null ? `${fmt(e.surprise_pct, 1)}% surp.` : "") : e.prior ?? ""}</td>
+                  <td className="num text-dim">{e.type === "earnings" ? fmt(e.eps_estimate) : e.consensus ?? ""}</td>
+                  <td className="num text-dim hide-s">{e.type === "earnings" ? (e.surprise_pct != null ? `${fmt(e.surprise_pct, 1)}% surp.` : "") : e.prior ?? ""}</td>
                 </tr>
               )),
             ])}</tbody>

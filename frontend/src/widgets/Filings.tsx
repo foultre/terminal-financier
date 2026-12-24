@@ -29,7 +29,7 @@ export default function Filings({ panel }: WidgetProps) {
       <div className="flex-1 overflow-auto">
         <table className="dt"><thead><tr><th className="l">Form</th><th className="l">Filed</th><th className="l">Period</th><th className="l">Document</th></tr></thead>
           <tbody>{rows.map((f) => (
-            <tr key={f.url}><td className="l text-amber num">{f.form}</td><td className="l num">{f.filed}</td><td className="l num text-dim">{f.period}</td>
+            <tr key={f.url}><td className="l text-fg num">{f.form}</td><td className="l num">{f.filed}</td><td className="l num text-dim">{f.period}</td>
               <td className="l"><a className="text-cyan hover:underline" href={f.url} target="_blank" rel="noreferrer">{f.description || "Open on sec.gov"} ↗</a></td></tr>
           ))}</tbody></table>
       </div>

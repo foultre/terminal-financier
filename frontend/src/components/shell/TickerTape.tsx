@@ -1,6 +1,6 @@
 import { useEnv } from "@/lib/hooks";
 import type { MonitorRow } from "@/lib/types";
-import { pct, px, dirClass } from "@/lib/format";
+import { bp, pct, px, dirClass } from "@/lib/format";
 import { useTerminal } from "@/state/store";
 
 const SHORT: Record<string, string> = {
@@ -25,18 +25,18 @@ export function TickerTape() {
     ...(cr.data?.data ?? []),
   ].filter((r) => r.price !== null);
   if (!rows.length) {
-    return <div className="h-[20px] text-2xs text-mute px-2 flex items-center">{idx.isError ? "Market data unavailable — check the backend" : "Loading market data…"}</div>;
+    return <div className="h-[28px] text-2xs text-mute px-2 flex items-center">{idx.isError ? "Market data unavailable — check the backend" : "Loading market data…"}</div>;
   }
   const items = rows.map((r) => (
     <button key={r.symbol} className="flex items-center gap-1.5 px-3 border-r border-line hover:bg-head h-full" onClick={() => setLink("C", r.symbol)}
       title={`${r.name} — ${r.delay_minutes ? `delayed ${r.delay_minutes} min` : r.price_source === "history" ? "from price history, delay not stated" : "delayed / EOD"} — click to load in link group C`}>
-      <span className="text-amber font-medium text-xs">{SHORT[r.symbol] ?? (r.name.length > 12 ? r.symbol.replace("=X", "").replace("=F", "") : r.name)}</span>
+      <span className="text-dim font-medium text-xs">{SHORT[r.symbol] ?? (r.name.length > 12 ? r.symbol.replace("=X", "").replace("=F", "") : r.name)}</span>
       <span className="num text-xs">{px(r.price)}</span>
-      <span className={`num text-xs ${dirClass(r.change_pct)}`}>{pct(r.change_pct)}</span>
+      <span className={`num text-xs ${dirClass(r.change_pct)}`}>{r.change_bp != null ? bp(r.change_bp, 1) : pct(r.change_pct)}</span>
     </button>
   ));
   return (
-    <div className="h-[20px] overflow-hidden border-b border-line bg-[#050506]" data-testid="ticker-tape">
+    <div className="h-[28px] flex-none overflow-hidden border-b border-line" data-testid="ticker-tape">
       <div className="tape h-full">{items}{items}</div>
     </div>
   );

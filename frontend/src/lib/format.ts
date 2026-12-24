@@ -18,9 +18,13 @@ export function px(x: number | null | undefined): string {
   return fmt(x, dp);
 }
 
+/** Value as displayed, so that a move that rounds to zero gets no sign and no colour. */
+const round = (x: number, dp: number) => Number(x.toFixed(dp)) || 0;
+
 export function pct(x: number | null | undefined, dp = 2, sign = true): string {
   if (!isNum(x)) return NA;
-  return `${sign && x > 0 ? "+" : ""}${x.toFixed(dp)}%`;
+  const r = round(x, dp);
+  return `${sign && r > 0 ? "+" : ""}${r.toFixed(dp)}%`;
 }
 
 export function signed(x: number | null | undefined, dp = 2): string {
@@ -41,11 +45,12 @@ export function big(x: number | null | undefined, dp = 2): string {
 
 export function bp(x: number | null | undefined, dp = 0): string {
   if (!isNum(x)) return NA;
-  return `${x > 0 ? "+" : ""}${x.toFixed(dp)}bp`;
+  const r = round(x, dp);
+  return `${r > 0 ? "+" : ""}${r.toFixed(dp)} bp`;
 }
 
-export function dirClass(x: number | null | undefined): string {
-  if (!isNum(x) || x === 0) return "flat";
+export function dirClass(x: number | null | undefined, dp = 6): string {
+  if (!isNum(x) || round(x, dp) === 0) return "flat";
   return x > 0 ? "up" : "down";
 }
 

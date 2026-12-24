@@ -1,4 +1,4 @@
-/** Predefined workspaces. Grid = 24 columns, row height 22px. Users can modify and save copies. */
+/** Predefined workspaces. Grid = 24 columns, row height 26px. Users can modify and save copies. */
 export type LinkGroup = "A" | "B" | "C" | "D";
 
 export interface PanelDef {
@@ -18,6 +18,8 @@ export interface Workspace {
   preset: boolean;
   panels: PanelDef[];
   updatedAt?: number;
+  /** Version of a preset's layout: raise it when the preset is redesigned, so that saved copies are upgraded. */
+  rev?: number;
 }
 
 const P = (type: string, x: number, y: number, w: number, h: number, extra: Partial<PanelDef> = {}): PanelDef => ({
@@ -32,15 +34,14 @@ const P = (type: string, x: number, y: number, w: number, h: number, extra: Part
 
 export const PRESETS: Workspace[] = [
   {
-    id: "daily", name: "Daily Briefing", preset: true, panels: [
-      P("briefing", 0, 0, 7, 22),
-      P("monitor", 7, 0, 10, 15, { config: { group: "indices" } }),
-      P("news", 17, 0, 7, 22, { config: { asset: "" } }),
-      P("monitor", 7, 15, 5, 13, { config: { group: "fx" } }),
-      P("monitor", 12, 15, 5, 13, { config: { group: "commodities" } }),
-      P("calendar", 0, 22, 7, 16, { config: { compact: true } }),
-      P("chart", 7, 28, 10, 10, { link: "C" }),
-      P("alerts", 17, 22, 7, 16, { config: { compact: true } }),
+    // One full-width summary first; the detail comes below, one subject per panel.
+    id: "daily", name: "Daily Briefing", preset: true, rev: 2, panels: [
+      P("briefing", 0, 0, 24, 12),
+      P("monitor", 0, 12, 9, 15, { config: { group: "indices" } }),
+      P("calendar", 9, 12, 8, 15, { config: { compact: true } }),
+      P("news", 17, 12, 7, 15, { config: { marketOnly: true } }),
+      P("chart", 0, 27, 17, 13, { link: "C" }),
+      P("alerts", 17, 27, 7, 13, { config: { compact: true } }),
     ],
   },
   {
@@ -145,3 +146,19 @@ export const PRESETS: Workspace[] = [
 ];
 
 export const DEFAULT_LINKS: Record<LinkGroup, string> = { A: "AAPL", B: "BTC-USD", C: "^GSPC", D: "GC=F" };
+
+/**
+ * Replace saved copies of presets whose layout has been redesigned since. A copy the user had modified
+ * (``updatedAt`` set) is not lost: it is kept as a personal workspace.
+ */
+export function upgradePresets(saved: Workspace[]): Workspace[] {
+  return saved.flatMap((w) => {
+    const preset = PRESETS.find((p) => p.id === w.id);
+    if (!preset || (preset.rev ?? 1) <= (w.rev ?? 1)) return [w];
+    const fresh: Workspace = JSON.parse(JSON.stringify(preset));
+    if (!w.updatedAt) return [fresh];
+    // Just newer than the copy it replaces: it wins over an old copy stored by the backend, never over later changes.
+    return [{ ...fresh, updatedAt: w.updatedAt + 1 },
+      { ...w, id: `${w.id}-previous`, name: `${w.name} (previous)`, preset: false }];
+  });
+}

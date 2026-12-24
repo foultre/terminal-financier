@@ -18,8 +18,8 @@ type Tab = "dcf" | "wacc" | "sens" | "scen" | "comps" | "ddm";
 function NumIn({ label, value, onChange, step = 0.1, suffix = "%", scale = 100, title, dp = 2, blank }: { label: string; value: number; onChange: (v: number) => void; step?: number; suffix?: string; scale?: number; title?: string; dp?: number; blank?: boolean /* an emptied field is missing, not 0 */ }) {
   return (
     <label className="flex items-center gap-1 text-xs" title={title}>
-      <span className="w-[118px] text-dim truncate">{label}</span>
-      <input className="inp w-[70px] text-right" type="number" step={step} value={Number.isFinite(value) ? +(value * scale).toFixed(dp) : ""}
+      <span className="w-[139px] text-dim truncate">{label}</span>
+      <input className="inp w-[83px] text-right" type="number" step={step} value={Number.isFinite(value) ? +(value * scale).toFixed(dp) : ""}
         onChange={(e) => onChange(blank && e.target.value === "" ? NaN : Number(e.target.value) / scale)} />
       <span className="text-mute text-2xs w-[16px]">{suffix}</span>
     </label>
@@ -115,7 +115,7 @@ export default function Valuation({ panel }: WidgetProps) {
         const r = dcf(calcInputs(s.inputs));
         const gap = known ? vsPrice(r.perShare) : null;
         return (
-          <tr key={i}><td className="l text-amber">{s.name}</td>
+          <tr key={i}><td className="l font-semibold">{s.name}</td>
             <td>{pct(s.inputs.growthStart * 100, 1, false)} → {pct(s.inputs.growthEnd * 100, 1, false)}</td>
             <td>{pct((s.inputs.marginStart ?? NaN) * 100, 1, false)} → {pct((s.inputs.marginEnd ?? NaN) * 100, 1, false)}</td>
             <td>{pct(s.inputs.wacc * 100, 2, false)}</td>
@@ -129,11 +129,11 @@ export default function Valuation({ panel }: WidgetProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center gap-3 px-2 h-[22px] border-b border-line text-xs">
-        <span className="sym font-semibold">{symbol}</span><span className="truncate max-w-[200px]">{p?.name}</span>
+      <div className="flex items-center gap-3 px-2 h-[26px] border-b border-line text-xs">
+        <span className="sym font-semibold">{symbol}</span><span className="truncate max-w-[236px]">{p?.name}</span>
         <span className="text-mute">Price</span><span className="num">{px(price)} {qcur}</span>
-        <span className="text-mute">DCF value</span><span className="num text-amber text-sm" data-testid="dcf-value">{px(res.perShare)}{!sameCcy && Number.isFinite(res.perShare) && ` ${fcur ?? ""}`}</span>
-        {!sameCcy && toPrice !== null && Number.isFinite(res.perShare) && <span className="num text-amber text-sm" data-testid="dcf-converted">= {px(res.perShare * toPrice)} {qcur}</span>}
+        <span className="text-mute">DCF value</span><span className="num font-semibold text-sm" data-testid="dcf-value">{px(res.perShare)}{!sameCcy && Number.isFinite(res.perShare) && ` ${fcur ?? ""}`}</span>
+        {!sameCcy && toPrice !== null && Number.isFinite(res.perShare) && <span className="num font-semibold text-sm" data-testid="dcf-converted">= {px(res.perShare * toPrice)} {qcur}</span>}
         <span className={`num ${(vsPrice(res.perShare) ?? 0) >= 0 ? "up" : "down"}`} data-testid="dcf-upside">{pct(vsPrice(res.perShare))}</span>
         {!sameCcy && toPrice !== null && <span className="text-mute text-2xs truncate" data-testid="fx-rate" title={`Statements in ${fcur}, price in ${qcur}. Rate: Yahoo Finance ${fx.pair ?? ""}`}>
           {[fx.pair && `1 ${fx.quote_currency} = ${fmt(fx.rate, 4)} ${fcur} (${ts(fx.as_of)})`, fx.quote_currency !== qcur && `1 ${fx.quote_currency} = 100 ${qcur}`].filter(Boolean).join(" · ")}</span>}
@@ -161,17 +161,17 @@ export default function Valuation({ panel }: WidgetProps) {
               <NumIn label="EBIT margin Y1" value={inp.marginStart} onChange={set("marginStart")} blank />
               <NumIn label="EBIT margin Yn" value={inp.marginEnd} onChange={set("marginEnd")} blank />
               <NumIn label="Tax rate" value={inp.taxRate} onChange={set("taxRate")} />
-              {seed.taxMissing && inp.taxRate === seed.inputs.taxRate && <div className="text-warn text-2xs max-w-[230px]" data-testid="tax-default">
+              {seed.taxMissing && inp.taxRate === seed.inputs.taxRate && <div className="text-warn text-2xs max-w-[271px]" data-testid="tax-default">
                 {pct(inp.taxRate * 100, 0, false)} is a default assumption, not company data: the tax rate is missing in the latest annual statements.</div>}
               <NumIn label="D&A / revenue" value={inp.daPct} onChange={set("daPct")} />
               <NumIn label="Capex / revenue" value={inp.capexPct} onChange={set("capexPct")} />
               <NumIn label="ΔNWC / Δrevenue" value={inp.nwcPct} onChange={set("nwcPct")} title="Working-capital investment as a share of incremental revenue" />
               <NumIn label="WACC" value={inp.wacc} onChange={set("wacc")} step={0.05} />
-              <label className="flex items-center gap-1"><span className="w-[118px] text-dim">Terminal value</span>
+              <label className="flex items-center gap-1"><span className="w-[139px] text-dim">Terminal value</span>
                 <select className="inp" value={inp.terminalMethod} onChange={(e) => setInp({ ...inp, terminalMethod: e.target.value as "gordon" | "exit" })}><option value="gordon">Gordon growth</option><option value="exit">Exit EV/EBITDA</option></select></label>
               {inp.terminalMethod === "gordon" ? <NumIn label="Terminal growth" value={inp.terminalGrowth} onChange={set("terminalGrowth")} step={0.05} /> :
                 <NumIn label="Exit EV/EBITDA" value={inp.exitMultiple} onChange={set("exitMultiple")} step={0.5} suffix="x" scale={1} />}
-              <label className="flex items-center gap-1"><span className="w-[118px] text-dim">Mid-year discounting</span><input type="checkbox" checked={inp.midYear} onChange={(e) => setInp({ ...inp, midYear: e.target.checked })} /></label>
+              <label className="flex items-center gap-1"><span className="w-[139px] text-dim">Mid-year discounting</span><input type="checkbox" checked={inp.midYear} onChange={(e) => setInp({ ...inp, midYear: e.target.checked })} /></label>
               <div className="section-title mt-2">Equity bridge ({fcur})</div>
               <NumIn label="Net debt" value={inp.netDebt} onChange={set("netDebt")} step={0.1} suffix="bn" scale={1e-9} dp={3} blank />
               <NumIn label="Minorities" value={inp.minorities} onChange={set("minorities")} step={0.1} suffix="bn" scale={1e-9} dp={3} />
@@ -180,15 +180,15 @@ export default function Valuation({ panel }: WidgetProps) {
                 <button className="btn" onClick={() => setInp(seed.inputs)}>Reset to seed</button>
                 <button className="btn" disabled={stale} onClick={() => { const n = prompt("Scenario name", `Scenario ${own.length + 1}`); if (n) setCfg(panel.i, { scenarios: [...scenarios, { name: n, symbol, inputs: inp }] }); }}>Save scenario</button>
               </div>
-              <div className="disclaimer max-w-[230px]">Seed = last FY {seed.last} (revenue {big(seed.rev)}), 3y avg growth, {Number.isFinite(seed.inputs.marginStart) ? "current margin" : "margin missing"}{p?.stats?.shares_date ? `, shares at ${p.stats.shares_date}` : ""}. All editable.</div>
-              <div className="max-w-[230px] break-words"><LineSources src={f.line_sources} /></div>
+              <div className="disclaimer max-w-[271px]">Seed = last FY {seed.last} (revenue {big(seed.rev)}), 3y avg growth, {Number.isFinite(seed.inputs.marginStart) ? "current margin" : "margin missing"}{p?.stats?.shares_date ? `, shares at ${p.stats.shares_date}` : ""}. All editable.</div>
+              <div className="max-w-[271px] break-words"><LineSources src={f.line_sources} /></div>
             </div>
             <div className="flex-1 min-w-0 space-y-2">
               <table className="dt">
                 <thead><tr><th className="l">{fcur}</th>{res.rows.map((r) => <th key={r.year}>Y{r.year}</th>)}</tr></thead>
                 <tbody>
                   {([["Revenue", "revenue"], ["Growth", "growth"], ["EBIT", "ebit"], ["EBIT margin", "margin"], ["NOPAT", "nopat"], ["+ D&A", "da"], ["− Capex", "capex"], ["− ΔNWC", "dNwc"], ["FCFF", "fcff"], ["Discount factor", "discount"], ["PV(FCFF)", "pv"]] as const).map(([l, k]) => (
-                    <tr key={k}><td className={`l ${k === "fcff" || k === "pv" ? "text-amber" : ""}`}>{l}</td>{res.rows.map((r) => <td key={r.year} className="num">{k === "growth" || k === "margin" ? pct(r[k] * 100, 1, false) : k === "discount" ? fmt(r[k], 3) : big(r[k])}</td>)}</tr>
+                    <tr key={k}><td className={`l ${k === "fcff" || k === "pv" ? "font-semibold" : ""}`}>{l}</td>{res.rows.map((r) => <td key={r.year} className="num">{k === "growth" || k === "margin" ? pct(r[k] * 100, 1, false) : k === "discount" ? fmt(r[k], 3) : big(r[k])}</td>)}</tr>
                   ))}
                 </tbody>
               </table>
@@ -204,7 +204,7 @@ export default function Valuation({ panel }: WidgetProps) {
                   <div>− Net debt</div><div>{big(inp.netDebt)}</div>
                   <div>− Minorities</div><div>{big(inp.minorities)}</div>
                   <div>Equity value</div><div className="text-fg">{big(res.equityValue)}</div>
-                  <div>Value per share</div><div className="text-amber">{px(res.perShare)}</div>
+                  <div>Value per share</div><div className="font-semibold">{px(res.perShare)}</div>
                   <div>{inp.terminalMethod === "gordon" ? "Implied exit EV/EBITDA" : "Implied perpetual growth"}</div>
                   <div>{inp.terminalMethod === "gordon" ? (res.impliedExitMultiple ? fmt(res.impliedExitMultiple, 1) + "x" : NA) : pct((res.impliedPerpetualGrowth ?? NaN) * 100, 2, false)}</div>
                 </div>
@@ -226,7 +226,7 @@ export default function Valuation({ panel }: WidgetProps) {
               <div>Equity (market cap)</div><div>{big(mcap)} {mcapCcy}{mcapCcy !== fcur && Number.isFinite(equity) && ` = ${big(equity)} ${fcur}`}</div>
               <div>Debt (book, last FY)</div><div>{big(debt)} {fcur}</div>
               <div>E / (D+E)</div><div>{pct((equity / (equity + debt)) * 100, 1, false)}</div>
-              <div className="text-amber">WACC</div><div className="text-amber">{pct(waccCalc * 100, 2, false)}</div>
+              <div className="font-semibold">WACC</div><div className="font-semibold">{pct(waccCalc * 100, 2, false)}</div>
             </div>
             {!(Number.isFinite(equity) && Number.isFinite(debt)) && <div className="text-warn" data-testid="wacc-missing">WACC not computed: {[!Number.isFinite(equity) && (mcap === null ? "market cap unavailable" : fxMissing),
               !Number.isFinite(debt) && "debt unknown (missing in the latest annual statements)"].filter(Boolean).join("; ")}.</div>}
@@ -241,9 +241,9 @@ export default function Valuation({ panel }: WidgetProps) {
             <table className="dt w-auto">
               <thead><tr><th className="l">WACC \ g</th>{gs.map((g) => <th key={g}>{pct(g * 100, 2, false)}</th>)}</tr></thead>
               <tbody>{waccs.map((wv, i) => (
-                <tr key={wv}><td className="l text-amber">{pct(wv * 100, 2, false)}</td>{grid[i].map((v, j) => {
+                <tr key={wv}><td className="l font-semibold">{pct(wv * 100, 2, false)}</td>{grid[i].map((v, j) => {
                   const u = vsPrice(v);
-                  return <td key={j} data-testid="sens-cell" className={`num ${i === 2 && j === 2 ? "text-amber font-semibold" : ""}`} style={{ background: u === null ? undefined : u >= 0 ? `rgba(38,214,123,${Math.min(0.35, Math.abs(u) / 150)})` : `rgba(255,77,77,${Math.min(0.35, Math.abs(u) / 150)})` }}>{v === null ? "n/a" : perShare(v)}</td>;
+                  return <td key={j} data-testid="sens-cell" className={`num ${i === 2 && j === 2 ? "font-semibold" : ""}`} style={{ background: u === null ? undefined : u >= 0 ? `rgba(38,214,123,${Math.min(0.35, Math.abs(u) / 150)})` : `rgba(255,77,77,${Math.min(0.35, Math.abs(u) / 150)})` }}>{v === null ? "n/a" : perShare(v)}</td>;
                 })}</tr>
               ))}</tbody>
             </table>
@@ -320,8 +320,8 @@ function Ddm({ dividend, price, cur, refused }: { dividend: Dividend | null; pri
       <NumIn label="Stage-1 growth g1" value={g1} onChange={setG1} />
       <NumIn label="Stage-1 years" value={n} onChange={(v) => setN(Math.max(1, Math.round(v)))} step={1} suffix="y" scale={1} />
       <div className="kv mt-2">
-        <div>Gordon: D0(1+g)/(r−g)</div><div className="text-amber">{px(v1)} {Number.isFinite(v1) && price ? `(${pct(upside(v1, price))})` : ""}</div>
-        <div>Two-stage DDM</div><div className="text-amber">{px(v2)} {Number.isFinite(v2) && price ? `(${pct(upside(v2, price))})` : ""}</div>
+        <div>Gordon: D0(1+g)/(r−g)</div><div className="font-semibold">{px(v1)} {Number.isFinite(v1) && price ? `(${pct(upside(v1, price))})` : ""}</div>
+        <div>Two-stage DDM</div><div className="font-semibold">{px(v2)} {Number.isFinite(v2) && price ? `(${pct(upside(v2, price))})` : ""}</div>
       </div>
       <div className="disclaimer">Undefined when r ≤ g. Suitable for mature dividend payers only.</div>
     </div>

@@ -5,13 +5,15 @@ const TL: Record<string, string> = {
   realtime: "REAL-TIME", delayed: "DELAYED", unspecified: "DELAY NOT STATED", eod: "END OF DAY", historical: "HISTORICAL", reference: "REFERENCE",
 };
 
+const PROBLEM = new Set(["stale", "partial", "unavailable", "error", "not_configured"]);
+
 /** Visible line under a panel whose prices were rebuilt from Yahoo's price history. */
 export function PriceHistoryNote({ p }: { p?: Provenance }) {
   if (p?.timeliness !== "unspecified") return null;
   return <div className="px-2 text-2xs text-warn border-t border-line" title={p.note ?? ""}>Prices from Yahoo's price history (live quotes refused) · delay not stated by Yahoo</div>;
 }
 
-/** Compact provenance indicator: status dot + source + freshness. Full details on hover. */
+/** Compact provenance indicator: status dot + age, in words only when something is wrong. Full details on hover. */
 export function SourceBadge({ p, errors }: { p?: Provenance; errors?: string[] }) {
   if (!p) return null;
   const dotClass = p.status === "ok" && p.timeliness === "realtime" ? "st-realtime" : `st-${p.status === "ok" && p.timeliness === "delayed" ? "delayed" : p.status === "ok" && (p.timeliness === "historical" || p.timeliness === "eod") ? "historical" : p.status}`;
@@ -32,8 +34,8 @@ export function SourceBadge({ p, errors }: { p?: Provenance; errors?: string[] }
   return (
     <span className="src" title={title} data-testid="source-badge">
       <span className={`dot ${dotClass}`} />
-      <span className="uppercase">{p.status === "ok" ? TL[p.timeliness] + delay : p.status.replace("_", " ")}</span>
-      <span className="text-dim max-w-[180px] truncate">{p.source.replace(/\s*\(.*\)$/, "")}</span>
+      {PROBLEM.has(p.status) && <span className="text-warn">{p.status.replace("_", " ")}</span>}
+      <span className="src-name">{p.source.replace(/\s*\(.*\)$/, "")}</span>
       <span>{ago(p.as_of ?? p.fetched_at)}</span>
       {errors && errors.length > 0 && <span className="text-warn">⚠{errors.length}</span>}
     </span>

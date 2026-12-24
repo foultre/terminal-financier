@@ -27,10 +27,10 @@ export default function MacroChart({ panel }: WidgetProps) {
   const loaded = qs.map((q) => q.data?.data).filter(Boolean) as SeriesData[];
   const units = [...new Set(loaded.map((s) => s.unit))];
   const option = useMemo(() => ({
-    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 }, type: "scroll" },
+    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 }, type: "scroll" },
     grid: { left: 44, right: units.length > 1 ? 44 : 10, top: 24, bottom: 22 },
     xAxis: { type: "time", ...AX },
-    yAxis: (units.length ? units.slice(0, 2) : [""]).map((u, i) => ({ type: "value", scale: true, name: u, nameTextStyle: { color: "#6b707a", fontSize: 9 }, ...AX, splitLine: i ? { show: false } : AX.splitLine })),
+    yAxis: (units.length ? units.slice(0, 2) : [""]).map((u, i) => ({ type: "value", scale: true, name: u, nameTextStyle: { color: "#a3a9b4", fontSize: 12 }, ...AX, splitLine: i ? { show: false } : AX.splitLine })),
     series: loaded.map((s) => ({
       name: `${s.country} ${s.name}`, type: "line", showSymbol: false, yAxisIndex: Math.max(0, Math.min(1, units.indexOf(s.unit))),
       step: s.frequency === "D" && s.indicator.includes("policy") ? "end" : undefined, lineStyle: { width: 1.3 },
@@ -42,7 +42,7 @@ export default function MacroChart({ panel }: WidgetProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="toolbar">
-        <select className="inp max-w-[260px]" value="" onChange={(e) => e.target.value && setCfg(panel.i, { series: [...ids.filter((x) => x !== e.target.value), e.target.value].slice(-6) })} aria-label="Add series">
+        <select className="inp max-w-[307px]" value="" onChange={(e) => e.target.value && setCfg(panel.i, { series: [...ids.filter((x) => x !== e.target.value), e.target.value].slice(-6) })} aria-label="Add series">
           <option value="">+ add series…</option>
           {Object.entries(cat.data?.countries ?? {}).map(([c, cn]) => (
             <optgroup key={c} label={cn}>{options.filter((o) => o.country === c).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</optgroup>
@@ -63,7 +63,7 @@ export default function MacroChart({ panel }: WidgetProps) {
           </table>
         )}
       </div>
-      <div className="px-1 text-[9.5px] text-mute border-t border-line truncate">
+      <div className="px-1 text-2xs text-mute border-t border-line truncate">
         {loaded.map((s) => `${s.id}: ${s.unit}, ${s.frequency}, ${s.source}, last ${s.latest?.date ?? "—"}${s.stale ? " (STALE)" : ""}`).join(" · ")}
         {first && ` · fetched ${ts(first.provenance.fetched_at)}`}
       </div>

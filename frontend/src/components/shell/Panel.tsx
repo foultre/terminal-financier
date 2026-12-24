@@ -50,13 +50,14 @@ export function Panel({ panel }: { panel: PanelDef }) {
     <Ctx.Provider value={ctx}>
       <section className={`panel ${focused ? "focused" : ""}`} onMouseDownCapture={() => !focused && setFocused(panel.i)} data-panel={panel.type}>
         <header className="panel-head">
-          <span className="mnemo">{def.mnemo}</span>
+          {maximized && <button className="btn" onClick={() => toggleMax(panel.i)} title="Esc">← Back</button>}
           {def.linkable && (
             <span className={`link-chip link-${panel.link ?? "none"}`} onClick={cycleLink}
               title={`Security link group ${panel.link ?? "none"} - click to change. Panels in the same colour share the selected security.`} />
           )}
           <div className="panel-drag">
             <span className="title">{def.title}</span>
+            <span className="mnemo" title="Name of this panel in the command line">{def.mnemo}</span>
             {linkedSym && <span className="sym text-xs">{linkedSym}</span>}
             {subtitle && <span className="text-dim text-xs truncate">{subtitle}</span>}
           </div>

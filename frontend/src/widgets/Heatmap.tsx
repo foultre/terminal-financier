@@ -35,20 +35,20 @@ export default function Heatmap({ panel }: WidgetProps) {
     }
     const leaf = (r: MonitorRow) => ({
       name: r.name, symbol: r.symbol, value: u === "us_megacaps" || u === "cac40" ? (r.market_cap as number) ?? 1 : 1,
-      chg: val(r), itemStyle: { color: heat(val(r), cap), borderColor: "#000", borderWidth: 1 },
+      chg: val(r), itemStyle: { color: heat(val(r), cap), borderColor: "#0d1014", borderWidth: 1 },
     });
     const data = u === "world"
       ? [...groups.entries()].map(([g, rs]) => ({ name: g, children: rs.map(leaf) }))
       : rows.map(leaf);
     return {
-      tooltip: { backgroundColor: "#0d0f12", borderColor: "#33373f", textStyle: { color: "#e8e6e3", fontSize: 11 },
+      tooltip: { backgroundColor: "#0d0f12", borderColor: "#33373f", textStyle: { color: "#e8e6e3", fontSize: 12 },
         formatter: (p: { data: { name: string; symbol?: string; chg?: number } }) => p.data.symbol ? `${p.data.name} (${p.data.symbol})<br/>${period}: ${pct(p.data.chg)}` : p.data.name },
       series: [{
         type: "treemap", roam: false, nodeClick: false, breadcrumb: { show: false }, width: "100%", height: "100%",
-        upperLabel: { show: u === "world", height: 14, color: "#ff9e1b", fontSize: 10, backgroundColor: "#0a0b0d", formatter: (p: { name: string }) => p.name.toUpperCase() },
+        upperLabel: { show: u === "world", height: 22, color: "#b6bbc4", fontSize: 12, backgroundColor: "#0d1014" },
         label: { show: true, formatter: (p: { data: { name: string; chg?: number; symbol?: string } }) => p.data.symbol ? `{n|${p.data.name}}\n{v|${pct(p.data.chg)}}` : p.data.name,
-          rich: { n: { color: "#fff", fontSize: 11, fontFamily: "IBM Plex Sans Condensed" }, v: { color: "#fff", fontSize: 11, fontFamily: "IBM Plex Mono", fontWeight: 600 } } },
-        levels: u === "world" ? [{ itemStyle: { borderColor: "#000", borderWidth: 2, gapWidth: 2 } }, { itemStyle: { gapWidth: 1 } }] : [{ itemStyle: { gapWidth: 1 } }],
+          rich: { n: { color: "#fff", fontSize: 12, fontFamily: "Inter", lineHeight: 17 }, v: { color: "#fff", fontSize: 12, fontFamily: "Inter", lineHeight: 17, fontWeight: 600 } } },
+        levels: u === "world" ? [{ upperLabel: { show: false }, itemStyle: { borderColor: "#0d1014", borderWidth: 0, gapWidth: 4 } }, { itemStyle: { borderColor: "#0d1014", gapWidth: 1 } }] : [{ itemStyle: { borderColor: "#0d1014", gapWidth: 1 } }],
         data,
       }],
     };

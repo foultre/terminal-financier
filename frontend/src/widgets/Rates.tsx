@@ -17,7 +17,7 @@ export default function Rates(_: WidgetProps) {
   const option = useMemo(() => {
     const ss = rows.filter((r) => sel.includes(r.id) && r.history);
     return {
-      tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 } }, grid: { left: 36, right: 10, top: 22, bottom: 22 },
+      tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 } }, grid: { left: 45, right: 12, top: 28, bottom: 26 },
       xAxis: { type: "time", ...AX }, yAxis: { type: "value", scale: true, ...AX },
       series: ss.map((r) => ({ name: r.label, type: "line", showSymbol: false, step: r.group === "Policy rates" ? "end" : undefined, lineStyle: { width: 1.2 }, data: r.history!.map((p) => [p.date, p.value]) })),
     };

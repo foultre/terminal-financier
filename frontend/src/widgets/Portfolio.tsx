@@ -44,7 +44,7 @@ export default function Portfolio({ panel }: WidgetProps) {
   if (!ports.data?.length) {
     return (
       <div className="p-4 text-xs space-y-2 max-w-[560px]">
-        <div className="text-amber uppercase font-semibold">No portfolio yet</div>
+        <div className="text-sm font-semibold">No portfolio yet</div>
         <p className="text-dim">Create a portfolio, then add transactions manually or import a CSV (<span className="num">date,symbol,type,quantity,price,fees,currency,note</span>). Data stays in your local SQLite database — no broker or bank connection is needed.</p>
         <button className="btn btn-go" onClick={newPortfolio}>Create portfolio</button>
       </div>
@@ -81,7 +81,7 @@ export default function Portfolio({ panel }: WidgetProps) {
             {tab === "positions" && (v.positions.length === 0 ? <div className="empty">No transaction yet — use "+ Transaction" or "Import CSV".</div> :
               <DataTable rows={v.positions.filter((p: any) => p.open)} rowKey={(r: any) => r.symbol} onRow={(r: any) => setLink("A", r.symbol)} cols={[
                 { key: "symbol", label: "Ticker", align: "l", render: (r: any) => <span className="sym">{r.symbol}</span> },
-                { key: "name", label: "Name", align: "l", render: (r: any) => <span className="inline-block max-w-[150px] truncate align-bottom">{r.name}</span> },
+                { key: "name", label: "Name", align: "l", render: (r: any) => <span className="inline-block max-w-[177px] truncate align-bottom">{r.name}</span> },
                 { key: "quantity", label: "Qty", render: (r: any) => <span className="num">{fmt(r.quantity, r.quantity % 1 ? 4 : 0)}</span> },
                 { key: "avg_cost", label: "Avg cost", render: (r: any) => <span className="num">{px(r.avg_cost)}</span> },
                 { key: "price", label: "Last", render: (r: any) => <span className="num">{px(r.price)} <span className="text-mute text-2xs">{r.quote_currency}</span></span> },
@@ -114,13 +114,13 @@ export default function Portfolio({ panel }: WidgetProps) {
 }
 
 function Stat({ l, v, c = "", t }: { l: string; v: string; c?: string; t?: string }) {
-  return <div title={t}><div className="lbl">{l}</div><div className={`num text-[12.5px] ${c || "text-fg"}`}>{v}</div></div>;
+  return <div title={t}><div className="lbl">{l}</div><div className={`num text-sm ${c || "text-fg"}`}>{v}</div></div>;
 }
 
 function Allocation({ alloc }: { alloc: Record<string, { name: string; value: number; weight: number }[]> }) {
   const pie = (rows: { name: string; weight: number }[]) => ({
-    tooltip: { trigger: "item", backgroundColor: "#0d0f12", borderColor: "#33373f", textStyle: { color: "#e8e6e3", fontSize: 11 }, formatter: "{b}: {c}%" },
-    series: [{ type: "pie", radius: ["35%", "68%"], label: { color: "#a3a6ad", fontSize: 10 }, itemStyle: { borderColor: "#000" }, data: rows.map((r, i) => ({ name: r.name, value: +r.weight.toFixed(2), itemStyle: { color: PALETTE[i % PALETTE.length] } })) }],
+    tooltip: { trigger: "item", backgroundColor: "#0d0f12", borderColor: "#33373f", textStyle: { color: "#e8e6e3", fontSize: 12 }, formatter: "{b}: {c}%" },
+    series: [{ type: "pie", radius: ["35%", "68%"], label: { color: "#a3a6ad", fontSize: 12 }, itemStyle: { borderColor: "#0d1014" }, data: rows.map((r, i) => ({ name: r.name, value: +r.weight.toFixed(2), itemStyle: { color: PALETTE[i % PALETTE.length] } })) }],
   });
   const titles: Record<string, string> = { asset_class: "Asset class", sector: "Sector", country: "Country (company HQ)", currency: "Currency" };
   return (
@@ -139,12 +139,12 @@ function Allocation({ alloc }: { alloc: Record<string, { name: string; value: nu
 
 function Perf({ a, base }: { a: any; base: string }) {
   const opt = useMemo(() => a.empty ? {} : ({
-    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 } },
+    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 } },
     grid: [{ left: 50, right: 50, top: 22, height: "55%" }, { left: 50, right: 50, top: "72%", bottom: 20 }],
     xAxis: [{ type: "category", data: a.days, ...AX, gridIndex: 0, axisLabel: { show: false } }, { type: "category", data: a.days, ...AX, gridIndex: 1 }],
-    yAxis: [{ type: "value", scale: true, ...AX, gridIndex: 0, name: "index", nameTextStyle: { color: "#6b707a", fontSize: 9 } },
+    yAxis: [{ type: "value", scale: true, ...AX, gridIndex: 0, name: "index", nameTextStyle: { color: "#a3a9b4", fontSize: 12 } },
       { type: "value", ...AX, gridIndex: 0, position: "right", splitLine: { show: false }, axisLabel: { ...AX.axisLabel, formatter: (x: number) => big(x, 0) } },
-      { type: "value", ...AX, gridIndex: 1, max: 0, name: "DD %", nameTextStyle: { color: "#6b707a", fontSize: 9 } }],
+      { type: "value", ...AX, gridIndex: 1, max: 0, name: "DD %", nameTextStyle: { color: "#a3a9b4", fontSize: 12 } }],
     series: [
       { name: "Portfolio TWR (base 100)", type: "line", showSymbol: false, data: a.index, lineStyle: { width: 1.6, color: "#ff9e1b" }, color: "#ff9e1b" },
       ...(a.benchmark ? [{ name: `Benchmark ${a.benchmark_symbol}`, type: "line", showSymbol: false, data: a.benchmark, lineStyle: { width: 1, color: "#4ea7ff" }, color: "#4ea7ff" }] : []),
@@ -161,11 +161,11 @@ function Risk({ a, summary }: { a: any; summary: any }) {
   const r = a.risk ?? {};
   const corr = a.correlation;
   const hm = useMemo(() => corr?.names?.length ? ({
-    tooltip: { position: "top", backgroundColor: "#0d0f12", textStyle: { color: "#e8e6e3", fontSize: 11 } },
-    grid: { left: 70, right: 10, top: 10, bottom: 40 },
+    tooltip: { position: "top", backgroundColor: "#0d0f12", textStyle: { color: "#e8e6e3", fontSize: 12 } },
+    grid: { left: 88, right: 12, top: 16, bottom: 44 },
     xAxis: { type: "category", data: corr.names, ...AX, axisLabel: { ...AX.axisLabel, rotate: 30 } }, yAxis: { type: "category", data: corr.names, ...AX },
     visualMap: { min: -1, max: 1, show: false, inRange: { color: ["#ff4d4d", "#15171b", "#26d67b"] } },
-    series: [{ type: "heatmap", data: corr.matrix.flatMap((row: number[], i: number) => row.map((x, j) => [j, i, x])), label: { show: true, color: "#fff", fontSize: 10, formatter: (p: any) => p.data[2].toFixed(2) } }],
+    series: [{ type: "heatmap", data: corr.matrix.flatMap((row: number[], i: number) => row.map((x, j) => [j, i, x])), label: { show: true, color: "#fff", fontSize: 12, formatter: (p: any) => p.data[2].toFixed(2) } }],
   }) : null, [corr]);
   if (a.empty) return <div className="empty">Record trades to see risk metrics.</div>;
   return (
@@ -210,7 +210,7 @@ function TxForm({ pid, onDone }: { pid: number; onDone: () => void }) {
   if (!open) return <button className="btn btn-go" onClick={() => setOpen(true)}>+ Transaction</button>;
   const inp = (k: keyof typeof f, w: number, ph: string, type = "text") => <input className="inp" style={{ width: w }} type={type} placeholder={ph} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} aria-label={ph} />;
   return (
-    <div className="flex items-center gap-1 flex-wrap border border-amber/50 px-1">
+    <div className="flex items-center gap-1 flex-wrap border border-line2 px-1">
       {inp("date", 112, "date", "date")}
       <select className="inp" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>{["BUY", "SELL", "DIVIDEND", "DEPOSIT", "WITHDRAWAL", "FEE"].map((t) => <option key={t}>{t}</option>)}</select>
       {inp("symbol", 80, "symbol")}{inp("quantity", 70, "qty", "number")}{inp("price", 80, f.type === "BUY" || f.type === "SELL" ? "price" : "amount", "number")}{inp("fees", 50, "fees", "number")}
@@ -241,7 +241,7 @@ function CsvImport({ pid, onDone }: { pid: number; onDone: () => void }) {
         e.target.value = "";
       }} />
       <button className="btn" onClick={() => ref.current?.click()} title="CSV columns: date,symbol,type,quantity,price,fees,currency,note (type = BUY/SELL/DIVIDEND/DEPOSIT/WITHDRAWAL/FEE)">Import CSV</button>
-      {msg && <span className={`text-2xs ${msg.startsWith("✓") ? "text-up" : "text-down"} max-w-[300px] truncate`} title={msg}>{msg}</span>}
+      {msg && <span className={`text-2xs ${msg.startsWith("✓") ? "text-up" : "text-down"} max-w-[354px] truncate`} title={msg}>{msg}</span>}
     </>
   );
 }

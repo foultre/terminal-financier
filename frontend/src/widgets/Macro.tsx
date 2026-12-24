@@ -9,7 +9,7 @@ import { useTerminal } from "@/state/store";
 import { fmt, signed } from "@/lib/format";
 import type { Point } from "@/lib/types";
 
-interface Row { id: string; name: string; category: string; source: string; unit: string; frequency: string; definition: string; latest: Point | null; previous: Point | null; change: number | null; stale: boolean; age_days: number | null; points: Point[]; status: string; source_url?: string }
+interface Row { id: string; name: string; category: string; source: string; unit: string; frequency: string; definition: string; polarity: -1 | 0 | 1; latest: Point | null; previous: Point | null; change: number | null; stale: boolean; age_days: number | null; points: Point[]; status: string; source_url?: string }
 const COUNTRIES = ["US", "EA", "FR", "DE", "UK", "JP", "CN"];
 const FREQ: Record<string, string> = { D: "Daily", W: "Weekly", M: "Monthly", Q: "Quarterly", A: "Annual" };
 
@@ -19,6 +19,9 @@ function periodLabel(date: string, f: string) {
   if (f === "M") return date.slice(0, 7);
   return date;
 }
+
+/** Green = good news, red = bad news (falling unemployment is green); indicators without an obvious reading stay grey. */
+const newsClass = (r: Row) => { const x = (r.change ?? 0) * r.polarity; return x > 0 ? "up" : x < 0 ? "down" : "text-dim"; };
 
 export default function Macro({ panel }: WidgetProps) {
   const country = (panel.config?.country as string) ?? "US";
@@ -47,7 +50,7 @@ export default function Macro({ panel }: WidgetProps) {
       <div className="flex-1 overflow-auto">
         {q.isLoading ? <Loading label="Loading indicators" /> : q.isError && !q.data ? <ErrorState error={q.error} /> : (
           <table className="dt">
-            <thead><tr><th className="l">Indicator</th><th>Latest</th><th>Prior</th><th>Chg</th><th className="l">Period</th><th className="l">Unit</th><th>5Y</th><th className="l">Src</th></tr></thead>
+            <thead><tr><th className="l">Indicator</th><th>Latest</th><th>Prior</th><th title="Green = good news for the economy, red = bad news, grey = no obvious reading">Chg</th><th className="l">Period</th><th className="l">Unit</th><th>5Y</th><th className="l">Src</th></tr></thead>
             <tbody>{rows.map((r) => {
               const head = r.category !== last ? ((last = r.category), <tr key={"g" + r.category}><td className="group" colSpan={8}>{r.category}</td></tr>) : null;
               return [head, (
@@ -55,10 +58,10 @@ export default function Macro({ panel }: WidgetProps) {
                   <td className="l">{r.name}{r.stale && <span className="text-[#ff8c2a] ml-1" title={`Last observation ${r.age_days} days old — series may be discontinued at source`}>STALE</span>}{r.status === "error" && <span className="text-down ml-1">ERR</span>}</td>
                   <td className="num text-fg">{fmt(r.latest?.value, Math.abs(r.latest?.value ?? 0) > 1000 ? 0 : 2)}</td>
                   <td className="num text-dim">{fmt(r.previous?.value, Math.abs(r.previous?.value ?? 0) > 1000 ? 0 : 2)}</td>
-                  <td className={`num ${(r.change ?? 0) > 0 ? "up" : (r.change ?? 0) < 0 ? "down" : ""}`}>{signed(r.change, Math.abs(r.change ?? 0) > 100 ? 0 : 2)}</td>
+                  <td className={`num ${newsClass(r)}`}>{signed(r.change, Math.abs(r.change ?? 0) > 100 ? 0 : 2)}</td>
                   <td className="l num text-2xs text-dim">{r.latest ? periodLabel(r.latest.date, r.frequency) : "—"} <span className="text-mute">{r.frequency}</span></td>
-                  <td className="l text-2xs text-mute truncate max-w-[90px]">{r.unit}</td>
-                  <td><Spark data={r.points.map((p) => p.value)} w={60} /></td>
+                  <td className="l text-2xs text-mute truncate max-w-[106px]">{r.unit}</td>
+                  <td><Spark data={r.points.map((p) => p.value)} w={60} color="var(--dim)" /></td>
                   <td className="l text-2xs text-mute">{r.source.split(" ")[0]}</td>
                 </tr>
               )];

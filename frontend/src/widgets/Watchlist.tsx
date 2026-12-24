@@ -26,7 +26,7 @@ export default function Watchlist(_: WidgetProps) {
     <div className="flex flex-col h-full">
       <div className="toolbar">
         <form onSubmit={(e) => { e.preventDefault(); const s = input.trim().toUpperCase(); if (s && !syms.includes(s)) save([...syms, s]); setInput(""); }}>
-          <input className="inp w-[110px]" placeholder="+ add ticker" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Add to watchlist" />
+          <input className="inp w-[130px]" placeholder="+ add ticker" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Add to watchlist" />
         </form>
         <span className="text-2xs text-mute">click = load in link A</span>
       </div>

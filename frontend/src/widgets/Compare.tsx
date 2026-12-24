@@ -20,7 +20,7 @@ export default function Compare({ panel }: WidgetProps) {
   useReportProv(q.data);
   const d = q.data?.data;
   const opt = useMemo(() => d ? ({
-    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 } }, grid: { left: 40, right: 10, top: 22, bottom: 22 },
+    tooltip: TOOLTIP, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 } }, grid: { left: 50, right: 12, top: 28, bottom: 26 },
     xAxis: { type: "time", ...AX }, yAxis: { type: "value", scale: true, ...AX },
     series: Object.entries(d.series).map(([s, v]) => ({ name: s, type: "line", showSymbol: false, lineStyle: { width: 1.3 }, data: v.map((x, i) => [d.dates[i] * 1000, x]) })),
   }) : {}, [d]);
@@ -28,7 +28,7 @@ export default function Compare({ panel }: WidgetProps) {
     <div className="flex flex-col h-full">
       <div className="toolbar">
         <form onSubmit={(e) => { e.preventDefault(); const s = input.trim().toUpperCase(); if (s) setCfg(panel.i, { symbols: [...syms.filter((x) => x !== s), s].slice(-8) }); setInput(""); }}>
-          <input className="inp w-[90px]" placeholder="+ symbol" value={input} onChange={(e) => setInput(e.target.value)} />
+          <input className="inp w-[106px]" placeholder="+ symbol" value={input} onChange={(e) => setInput(e.target.value)} />
         </form>
         <Seg opts={["3mo", "6mo", "ytd", "1y", "2y", "5y", "10y"]} value={range as never} onChange={(r) => setCfg(panel.i, { range: r })} />
         {syms.map((s) => <button key={s} className="chip hover:text-down" onClick={() => setCfg(panel.i, { symbols: syms.filter((x) => x !== s) })}>{s} ✕</button>)}
@@ -36,7 +36,7 @@ export default function Compare({ panel }: WidgetProps) {
       {q.isLoading ? <Loading /> : q.isError && !q.data ? <ErrorState error={q.error} /> : d && (
         <div className="flex flex-1 min-h-0">
           <div className="flex-1 min-w-0"><EChart option={opt as never} /></div>
-          <div className="w-[300px] flex-none overflow-auto border-l border-line">
+          <div className="w-[354px] flex-none overflow-auto border-l border-line">
             <table className="dt"><thead><tr><th className="l">Asset</th><th>Return</th><th>Vol</th><th>MaxDD</th><th>Sharpe</th></tr></thead>
               <tbody>{Object.entries(d.stats).map(([s, x]) => (<tr key={s} title={x.name}><td className="l sym">{s}</td><td className={`num ${dirClass(x.total_return)}`}>{pct(x.total_return, 1)}</td><td className="num">{fmt(x.vol, 1)}</td><td className="num down">{fmt(x.max_drawdown, 1)}</td><td className="num">{fmt(x.sharpe_rf0)}</td></tr>))}</tbody></table>
             {d.correlation.matrix.length > 0 && (<>

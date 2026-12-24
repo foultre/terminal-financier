@@ -18,8 +18,8 @@ export default function CentralBanks({ panel }: WidgetProps) {
   const banks = q.data?.data.banks ?? [];
   const b = banks.find((x) => x.id === sel) ?? banks[0];
   const histOpt = useMemo(() => b ? ({
-    tooltip: TOOLTIP, grid: { left: 34, right: 44, top: 18, bottom: 20 }, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 10 } },
-    xAxis: { type: "time", ...AX }, yAxis: [{ type: "value", ...AX, name: "%", nameTextStyle: { color: "#6b707a", fontSize: 9 } }, { type: "value", ...AX, splitLine: { show: false }, axisLabel: { ...AX.axisLabel, formatter: (v: number) => big(v, 1) } }],
+    tooltip: TOOLTIP, grid: { left: 42, right: 51, top: 24, bottom: 24 }, legend: { top: 0, textStyle: { color: "#a3a6ad", fontSize: 12 } },
+    xAxis: { type: "time", ...AX }, yAxis: [{ type: "value", ...AX, name: "%", nameTextStyle: { color: "#a3a9b4", fontSize: 12 } }, { type: "value", ...AX, splitLine: { show: false }, axisLabel: { ...AX.axisLabel, formatter: (v: number) => big(v, 1) } }],
     series: [
       { name: b.rate_label.split("(")[0].trim(), type: "line", step: "end", showSymbol: false, data: b.history.filter((p) => p.date >= "2006").map((p) => [p.date, p.value]), lineStyle: { width: 1.5, color: "#ff9e1b" }, color: "#ff9e1b" },
       ...(b.balance_sheet?.points ? [{ name: `Balance sheet (${b.balance_sheet.unit})`, type: "line", yAxisIndex: 1, showSymbol: false, data: b.balance_sheet.points.filter((p: Point) => p.date >= "2006").map((p: Point) => [p.date, p.value]), lineStyle: { width: 1, color: "#4ea7ff" }, color: "#4ea7ff", areaStyle: { color: "rgba(78,167,255,.07)" } }] : []),
@@ -31,14 +31,14 @@ export default function CentralBanks({ panel }: WidgetProps) {
   return (
     <div className="flex flex-col h-full">
       <table className="dt flex-none">
-        <thead><tr><th className="l">Central bank</th><th>Policy rate</th><th>As of</th><th className="l">Last move</th><th className="l">Next meeting</th></tr></thead>
+        <thead><tr><th className="l">Central bank</th><th>Policy rate</th><th className="hide-m">As of</th><th className="l hide-s">Last move</th><th className="l">Next meeting</th></tr></thead>
         <tbody>{banks.map((x) => (
           <tr key={x.id} className={`clickable ${x.id === sel ? "sel" : ""}`} onClick={() => setSel(x.id)} title={x.rate_label + (x.note ? "\n" + x.note : "")}>
-            <td className="l"><span className="text-amber num mr-1">{x.id}</span>{x.name}</td>
+            <td className="l"><span className="text-dim mr-1 hide-m">{x.id}</span>{x.name}</td>
             <td className="num text-fg">{x.rate_lower ? `${fmt(x.rate_lower.value, 2)}–` : ""}{fmt(x.rate?.value, 2)}%{x.rate_status === "stale" && <span className="text-[#ff8c2a] ml-1 text-2xs">STALE</span>}</td>
-            <td className="num text-mute text-2xs">{x.rate?.date}</td>
-            <td className="l">{x.decisions[0] ? <><span className={x.decisions[0].change_bp > 0 ? "up" : "down"}>{bp(x.decisions[0].change_bp)}</span> <span className="text-mute num text-2xs">{x.decisions[0].date}</span></> : <span className="text-mute">—</span>}</td>
-            <td className="l text-2xs">{x.next_meeting ? <span className="num">{x.next_meeting.start === x.next_meeting.end ? x.next_meeting.start : `${x.next_meeting.start} → ${x.next_meeting.end.slice(5)}`}{x.next_meeting.sep && <span className="text-violet"> SEP</span>}</span> : <a className="text-cyan" href={Object.values(x.links)[1] ?? Object.values(x.links)[0]} target="_blank" rel="noreferrer">official calendar ↗</a>}</td>
+            <td className="num text-mute text-2xs hide-m">{x.rate?.date}</td>
+            <td className="l hide-s">{x.decisions[0] ? <><span className={x.decisions[0].change_bp > 0 ? "up" : "down"}>{bp(x.decisions[0].change_bp)}</span> <span className="text-mute num text-2xs hide-m">{x.decisions[0].date}</span></> : <span className="text-mute">—</span>}</td>
+            <td className="l text-2xs">{x.next_meeting ? <span className="num">{x.next_meeting.start === x.next_meeting.end ? x.next_meeting.start : `${x.next_meeting.start} → ${x.next_meeting.end.slice(5)}`}{x.next_meeting.sep && <span className="text-violet"> SEP</span>}</span> : <a className="text-cyan" href={Object.values(x.links)[1] ?? Object.values(x.links)[0]} target="_blank" rel="noreferrer">calendar ↗</a>}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -49,14 +49,14 @@ export default function CentralBanks({ panel }: WidgetProps) {
             <div className="px-2 py-1 text-2xs flex flex-wrap gap-x-3">{Object.entries(b.links).map(([k, u]) => <a key={k} className="text-cyan hover:underline" href={u} target="_blank" rel="noreferrer">{k} ↗</a>)}</div>
             {b.note && <div className="disclaimer px-2 pb-1">{b.note}</div>}
           </div>
-          <div className="w-[230px] flex-none overflow-auto border-l border-line">
-            <div className="section-title px-1">Rate changes ({b.id}) — effective dates</div>
+          <div className="w-[271px] flex-none overflow-auto border-l border-line">
+            <div className="section-title px-2">Rate changes ({b.id}) — effective dates</div>
             {b.decisions.length === 0 ? <div className="empty">Not derivable from a step series for this bank.</div> : (
               <table className="dt"><tbody>{b.decisions.map((d) => <tr key={d.date}><td className="l num">{d.date}</td><td className="num">{fmt(d.from, 2)} → {fmt(d.to, 2)}</td><td className={`num ${d.change_bp > 0 ? "up" : "down"}`}>{bp(d.change_bp)}</td></tr>)}</tbody></table>
             )}
-            <div className="section-title px-1 mt-1">Upcoming meetings</div>
+            <div className="section-title px-2 mt-1">Upcoming meetings</div>
             <table className="dt"><tbody>{(q.data!.data.meetings ?? []).filter((m: any) => m.end >= today).slice(0, 12).map((m: any) => (
-              <tr key={m.bank + m.start}><td className="l text-amber num">{m.bank}</td><td className="l num">{m.end}</td><td className="l text-dim text-2xs truncate max-w-[110px]" title={m.title}>{m.sep ? "SEP" : m.title.includes("press") ? "+ PC" : ""}</td></tr>
+              <tr key={m.bank + m.start}><td className="l text-dim">{m.bank}</td><td className="l num">{m.end}</td><td className="l text-dim text-2xs truncate max-w-[130px]" title={m.title}>{m.sep ? "SEP" : m.title.includes("press") ? "+ PC" : ""}</td></tr>
             ))}</tbody></table>
           </div>
         </div>

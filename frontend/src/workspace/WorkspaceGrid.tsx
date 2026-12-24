@@ -4,7 +4,7 @@ import { useActiveWorkspace, useTerminal } from "@/state/store";
 import { Panel } from "@/components/shell/Panel";
 
 const Grid = WidthProvider(Responsive);
-export const ROW_H = 22;
+export const ROW_H = 26;
 
 export function WorkspaceGrid() {
   const ws = useActiveWorkspace();
@@ -17,7 +17,7 @@ export function WorkspaceGrid() {
   const max = maximized ? ws.panels.find((p) => p.i === maximized) : undefined;
   if (max) {
     return (
-      <div className="absolute inset-0 p-[3px]">
+      <div className="absolute inset-0 p-1.5">
         <Panel panel={max} />
       </div>
     );
@@ -26,7 +26,7 @@ export function WorkspaceGrid() {
     return (
       <div className="empty p-6">
         Empty workspace. Type <span className="kbd">NEW CHART</span>, <span className="kbd">NEW NEWS</span>… in the command line,
-        or use the <span className="text-amber">+ PANEL</span> menu.
+        or use the <span className="text-fg">+ Panel</span> menu.
       </div>
     );
   }
@@ -38,8 +38,8 @@ export function WorkspaceGrid() {
       breakpoints={{ lg: 1400, md: 1000, sm: 0 }}
       cols={{ lg: 24, md: 24, sm: 24 }}
       rowHeight={ROW_H}
-      margin={[3, 3]}
-      containerPadding={[3, 3]}
+      margin={[6, 6]}
+      containerPadding={[6, 6]}
       draggableHandle=".panel-drag"
       compactType="vertical"
       onLayoutChange={(cur, all) => {

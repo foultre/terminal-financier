@@ -81,7 +81,7 @@ export default function Security({ panel }: WidgetProps) {
               <KV rows={[["Rev. growth y/y", pct(f.revenue_growth_yoy)], ["Op. margin", pct(f.operating_margin, 1, false)], ["Net margin", pct(f.net_margin, 1, false)], ["ROE", pct(f.roe, 1, false)], ["ROIC (FY)", pct(d.latest_annual?.roic, 1, false)], ["Debt/Equity", fmt(f.debt_to_equity)]]} />
             </div>
             <LineSources src={la.line_sources} />
-            {d.description && (<><div className="section-title">Business description</div><p className="text-dim leading-4 text-[11.5px]">{d.description}</p></>)}
+            {d.description && (<><div className="section-title">Business description</div><p className="text-dim leading-5 text-xs">{d.description}</p></>)}
             <div className="text-2xs text-mute">{[d.city, d.country].filter(Boolean).join(", ")} {d.employees ? `· ${d.employees.toLocaleString()} employees` : ""} {d.website && <a className="text-cyan" href={d.website} target="_blank" rel="noreferrer">{d.website}</a>}</div>
             {d.officers?.length > 0 && (<><div className="section-title">Management</div>{d.officers.slice(0, 5).map((o: any) => <div key={o.name} className="flex gap-2"><span className="flex-1 truncate">{o.name}</span><span className="text-dim truncate max-w-[55%]">{o.title}</span></div>)}</>)}
           </>
@@ -106,7 +106,7 @@ export default function Security({ panel }: WidgetProps) {
             <div className="section-title">Top institutional holders</div>
             {d.ownership.top_institutions.length === 0 && <div className="text-mute">Not available from the source for this security.</div>}
             <table className="dt"><tbody>{d.ownership.top_institutions.map((h: any) => (
-              <tr key={h.holder}><td className="l truncate max-w-[180px]">{h.holder}</td><td>{pct(h.pct, 2, false)}</td><td>{big(h.shares)}</td><td className="text-mute">{h.reported}</td></tr>))}</tbody></table>
+              <tr key={h.holder}><td className="l truncate max-w-[212px]">{h.holder}</td><td>{pct(h.pct, 2, false)}</td><td>{big(h.shares)}</td><td className="text-mute">{h.reported}</td></tr>))}</tbody></table>
             {d.ownership.insiders.length > 0 && (<><div className="section-title">Insiders</div>
               <table className="dt"><tbody>{d.ownership.insiders.map((h: any) => (<tr key={h.name}><td className="l">{h.name}</td><td className="l text-dim">{h.relation}</td><td>{big(h.shares)}</td></tr>))}</tbody></table></>)}
           </>
@@ -119,7 +119,7 @@ export default function Security({ panel }: WidgetProps) {
             <div className="flex h-[14px] w-full">{(["strongBuy", "buy", "hold", "sell", "strongSell"] as const).map((k, i) => {
               const tot = Object.values(d.analysts.distribution as Record<string, number>).reduce((a, b) => a + (b ?? 0), 0) || 1;
               const v = d.analysts.distribution[k] ?? 0;
-              return <div key={k} title={`${k}: ${v}`} style={{ width: `${(v / tot) * 100}%`, background: ["#1f9d55", "#26d67b", "#6b707a", "#ff8c2a", "#ff4d4d"][i] }} className="text-[9px] text-black text-center">{v || ""}</div>;
+              return <div key={k} title={`${k}: ${v}`} style={{ width: `${(v / tot) * 100}%`, background: ["#1f9d55", "#26d67b", "#6b707a", "#ff8c2a", "#ff4d4d"][i] }} className="text-2xs text-black text-center">{v || ""}</div>;
             })}</div>
             <div className="section-title">Estimates (consensus)</div>
             <table className="dt"><thead><tr><th className="l">Period</th><th>End</th><th>EPS avg</th><th>Low</th><th>High</th><th>#</th><th>Revenue avg</th></tr></thead>

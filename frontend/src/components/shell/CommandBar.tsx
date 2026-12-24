@@ -120,8 +120,7 @@ export function CommandBar() {
   };
 
   return (
-    <div className="relative flex items-center h-[26px] bg-[#0b0b0d] border-b border-line" data-testid="command-bar">
-      <span className="h-full px-2 flex items-center bg-amber text-black font-semibold num text-xs">CMD</span>
+    <div className="relative flex flex-1 min-w-0 items-center h-[30px] bg-panel border border-line2 rounded-md focus-within:border-amber" data-testid="command-bar">
       <input
         ref={input}
         value={value}
@@ -131,20 +130,20 @@ export function CommandBar() {
         onKeyDown={onKeyDown}
         spellCheck={false}
         aria-label="Command line"
-        placeholder="Type a ticker (AAPL, MC FP, BTC-USD), a function (AAPL FA, NVDA DCF) or a module (MARKET, ECO, NEWS, PORT, HELP)…  Ctrl+K"
-        className="cmd-input flex-1 bg-transparent outline-none px-2 num text-[13px] text-amber uppercase placeholder:normal-case placeholder:text-mute placeholder:font-sans placeholder:text-xs"
+        placeholder="Search a stock, or type a command: AAPL, NVDA DCF, NEWS…"
+        className="cmd-input flex-1 min-w-0 bg-transparent outline-none px-3 text-sm text-fg uppercase placeholder:normal-case placeholder:text-mute"
       />
-      <span className="text-2xs text-mute pr-2 hidden md:block"><span className="kbd">↵</span> GO <span className="kbd">TAB</span> complete <span className="kbd">↑↓</span> select</span>
+      <span className="kbd mr-2 flex-none">Ctrl+K</span>
       {msg && (
         <span className={`text-xs pr-3 truncate max-w-[40%] ${msg.err ? "text-down" : "text-dim"}`} title={msg.text}>{msg.text}</span>
       )}
       {open && suggestions.length > 0 && (
-        <div className="absolute left-[38px] top-[25px] z-50 w-[620px] max-w-[90vw] bg-[#0c0d10] border border-line2 shadow-2xl" role="listbox">
+        <div className="absolute left-0 top-[34px] rounded-md z-50 w-[620px] max-w-[90vw] bg-panel border border-line2 shadow-2xl" role="listbox">
           {suggestions.map((s, i) => (
             <div key={s.kind + s.value + i} role="option" aria-selected={i === sel}
-              className={`flex items-center gap-2 px-2 h-[20px] cursor-pointer text-xs ${i === sel ? "bg-[#2a1d08]" : "hover:bg-head"}`}
+              className={`flex items-center gap-2 px-3 h-[28px] cursor-pointer text-xs ${i === sel ? "bg-[#2a1d08]" : "hover:bg-head"}`}
               onMouseDown={(e) => { e.preventDefault(); execute(s.value); }}>
-              <span className={`w-[64px] text-2xs uppercase ${s.kind === "security" ? "text-cyan" : s.kind === "module" ? "text-amber" : s.kind === "function" ? "text-violet" : "text-mute"}`}>{s.kind}</span>
+              <span className={`w-[72px] text-2xs ${s.kind === "security" ? "text-cyan" : s.kind === "module" ? "text-info" : s.kind === "function" ? "text-violet" : "text-mute"}`}>{s.kind}</span>
               <span className="num text-fg w-[140px] truncate">{s.value}</span>
               <span className="text-dim truncate flex-1">{s.label}</span>
               {s.hint && <span className="text-mute text-2xs truncate max-w-[200px]">{s.hint}</span>}

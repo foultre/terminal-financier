@@ -72,3 +72,12 @@ export function runAction(a: Action): { text: string; err?: boolean } {
       return { text: a.message, err: true };
   }
 }
+
+/** Show a symbol full-screen in the chart of the current workspace (Esc or "Back" returns to the grid). */
+export function openChart(symbol: string) {
+  const st = useTerminal.getState();
+  st.setLink("C", symbol);
+  const ws = st.workspaces.find((w) => w.id === st.activeId);
+  const chart = ws?.panels.find((p) => p.type === "chart" && p.link === "C");
+  st.maximize(chart?.i ?? st.addPanel("chart", { link: "C" }));
+}

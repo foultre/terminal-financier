@@ -22,9 +22,10 @@ export default {
       },
       fontFamily: {
         mono: ['"IBM Plex Mono"', "ui-monospace", "Menlo", "monospace"],
-        sans: ['"IBM Plex Sans Condensed"', '"Arial Narrow"', "system-ui", "sans-serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
       },
-      fontSize: { "2xs": ["10px", "13px"], xs: ["11px", "15px"], sm: ["12px", "16px"] },
+      // 12px is the floor: nothing smaller is readable on a Full HD screen
+      fontSize: { "2xs": ["12px", "16px"], xs: ["13px", "18px"], sm: ["14px", "20px"] },
     },
   },
   plugins: [],

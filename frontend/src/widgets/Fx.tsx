@@ -25,7 +25,7 @@ export default function Fx(_: WidgetProps) {
         <table className="dt">
           <thead><tr><th className="l"></th>{d.currencies.map((c) => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>{d.currencies.map((a) => (
-            <tr key={a}><td className="l text-amber font-semibold">{a}</td>
+            <tr key={a}><td className="l text-fg font-semibold">{a}</td>
               {d.currencies.map((b) => a === b ? <td key={b} className="text-mute">—</td> : (
                 <td key={b} className="num clickable cursor-pointer" style={mode === "chg" ? { background: heat(d.change_pct[a][b], 1) } : undefined}
                   onClick={() => setLink("D", `${a}${b}=X`)} title={`${a}/${b} — 1D ${pct(d.change_pct[a][b])}`}>

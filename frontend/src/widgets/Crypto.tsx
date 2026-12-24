@@ -25,7 +25,7 @@ export default function Crypto(_: WidgetProps) {
   const dom = g.data?.data.dominance ?? {};
   const fng = f.data?.data ?? [];
   const fngOpt = useMemo(() => ({
-    tooltip: TOOLTIP, grid: { left: 26, right: 4, top: 6, bottom: 16 },
+    tooltip: TOOLTIP, grid: { left: 32, right: 5, top: 12, bottom: 20 },
     xAxis: { type: "time", ...AX, axisLabel: { show: false } }, yAxis: { type: "value", min: 0, max: 100, ...AX },
     visualMap: { show: false, pieces: [{ lte: 25, color: "#ff4d4d" }, { gt: 25, lte: 45, color: "#ff8c2a" }, { gt: 45, lte: 55, color: "#a3a6ad" }, { gt: 55, lte: 75, color: "#7fd16b" }, { gt: 75, color: "#26d67b" }] },
     series: [{ type: "line", showSymbol: false, data: [...fng].reverse().map((x) => [x.t * 1000, x.value]), lineStyle: { width: 1 } }],
@@ -37,8 +37,8 @@ export default function Crypto(_: WidgetProps) {
         <Seg opts={[{ id: "usd", label: "USD" }, { id: "eur", label: "EUR" }]} value={vs} onChange={setVs} />
         <span className="text-mute">Total mkt cap <span className="num text-fg">${big(g.data?.data.total_market_cap_usd)}</span> <Pct v={g.data?.data.mcap_change_24h_pct} /></span>
         <span className="text-mute">24h vol <span className="num text-fg">${big(g.data?.data.total_volume_usd)}</span></span>
-        <span className="text-mute">BTC dom <span className="num text-amber">{fmt(dom.btc, 1)}%</span></span>
-        <span className="text-mute">ETH dom <span className="num text-info">{fmt(dom.eth, 1)}%</span></span>
+        <span className="text-mute">BTC dom <span className="num text-fg">{fmt(dom.btc, 1)}%</span></span>
+        <span className="text-mute">ETH dom <span className="num text-fg">{fmt(dom.eth, 1)}%</span></span>
         <span className="text-mute">Stables <span className="num text-fg">{fmt((dom.usdt ?? 0) + (dom.usdc ?? 0), 1)}%</span></span>
         {fng[0] && <span className="text-mute" title="Alternative.me Fear & Greed — composite sentiment ESTIMATE, not market data">F&G <span className="num text-warn">{fng[0].value}</span> <span className="text-dim">{fng[0].label}</span> <span className="chip">estimate</span></span>}
       </div>
@@ -55,22 +55,22 @@ export default function Crypto(_: WidgetProps) {
               { key: "chg_30d", label: "30d", render: (r) => <Pct v={r.chg_30d} dp={1} /> },
               { key: "chg_1y", label: "1y", render: (r) => <Pct v={r.chg_1y} dp={0} /> },
               { key: "market_cap", label: "Mkt cap", render: (r) => <span className="num">{big(r.market_cap, 1)}</span> },
-              { key: "volume_24h", label: "Vol 24h", render: (r) => <span className="num">{big(r.volume_24h, 1)}</span> },
-              { key: "ath_change_pct", label: "vs ATH", render: (r) => <Pct v={r.ath_change_pct} dp={0} /> },
-              { key: "circulating_supply", label: "Supply", title: "circulating / max", render: (r) => <span className="num text-dim">{big(r.circulating_supply, 1)}{r.max_supply ? ` / ${big(r.max_supply, 0)}` : ""}</span> },
-              { key: "spark", label: "7d", render: (r) => <Spark data={r.sparkline} w={60} /> },
+              { key: "volume_24h", hide: "l", label: "Vol 24h", render: (r) => <span className="num">{big(r.volume_24h, 1)}</span> },
+              { key: "ath_change_pct", hide: "l", label: "vs ATH", render: (r) => <Pct v={r.ath_change_pct} dp={0} /> },
+              { key: "circulating_supply", hide: "l", label: "Supply", title: "circulating / max", render: (r) => <span className="num text-dim">{big(r.circulating_supply, 1)}{r.max_supply ? ` / ${big(r.max_supply, 0)}` : ""}</span> },
+              { key: "spark", hide: "l", label: "7d", render: (r) => <Spark data={r.sparkline} w={60} /> },
             ]} />
           )}
         </div>
-        <div className="w-[200px] flex-none border-l border-line flex flex-col">
-          <div className="section-title px-1">Dominance (est.)</div>
+        <div className="w-[236px] flex-none border-l border-line flex flex-col">
+          <div className="section-title px-2">Dominance (est.)</div>
           {Object.entries(dom).slice(0, 8).map(([k, v]) => (
-            <div key={k} className="flex items-center gap-1 px-1 text-xs"><span className="w-[36px] uppercase text-dim">{k}</span>
-              <div className="flex-1 bg-[#15171b] h-[8px]"><div className="h-full bg-amber" style={{ width: `${Math.min(100, v)}%` }} /></div><span className="num w-[38px] text-right">{fmt(v, 1)}</span></div>
+            <div key={k} className="flex items-center gap-1 px-2 text-xs"><span className="w-[52px] truncate uppercase text-dim">{k}</span>
+              <div className="flex-1 bg-head h-[8px]"><div className="h-full bg-info" style={{ width: `${Math.min(100, v)}%` }} /></div><span className="num w-[45px] text-right">{fmt(v, 1)}</span></div>
           ))}
-          <div className="section-title px-1 mt-2">Fear & Greed (1y) — estimate</div>
+          <div className="section-title px-2 mt-2">Fear & Greed (1y) — estimate</div>
           <div className="flex-1 min-h-[80px]"><EChart option={fngOpt as never} /></div>
-          <div className="disclaimer px-1 pb-1"><a href="https://www.coingecko.com" target="_blank" rel="noreferrer" className="underline">Data provided by CoinGecko</a> (aggregated, ~2 min). Sentiment: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noreferrer" className="underline">Crypto Fear &amp; Greed Index by Alternative.me</a>. No on-chain metrics in this view. {m.data && `Updated ${ts(m.data.provenance.as_of)}`}</div>
+          <div className="disclaimer px-2 pb-1"><a href="https://www.coingecko.com" target="_blank" rel="noreferrer" className="underline">Data provided by CoinGecko</a> (aggregated, ~2 min). Sentiment: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noreferrer" className="underline">Crypto Fear &amp; Greed Index by Alternative.me</a>. No on-chain metrics in this view. {m.data && `Updated ${ts(m.data.provenance.as_of)}`}</div>
         </div>
       </div>
     </div>

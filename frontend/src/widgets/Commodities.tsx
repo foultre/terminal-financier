@@ -23,17 +23,17 @@ export default function Commodities(_: WidgetProps) {
         {q.isLoading ? <Loading /> : q.isError && !q.data ? <ErrorState error={q.error} /> : (
           <DataTable rows={q.data!.data} rowKey={(r) => r.symbol} onRow={(r) => setLink("D", r.symbol)} group={(r) => r.group as string} cols={[
             { key: "name", label: "Contract", align: "l", render: (r) => <span title={String(r.contract)}>{r.name}</span> },
-            { key: "venue", label: "Venue", align: "l", render: (r) => <span className="text-mute">{String(r.venue)}</span> },
-            { key: "unit", label: "Unit", align: "l", render: (r) => <span className="text-mute text-2xs">{String(r.unit)}</span> },
+            { key: "venue", hide: "l", label: "Venue", align: "l", render: (r) => <span className="text-mute">{String(r.venue)}</span> },
+            { key: "unit", hide: "m", label: "Unit", align: "l", render: (r) => <span className="text-mute text-2xs">{String(r.unit)}</span> },
             { key: "price", label: "Last", render: (r) => <Px v={r.price} /> },
             { key: "change_pct", label: "1D", render: (r) => <Pct v={r.change_pct} /> },
             { key: "1M", label: "1M", value: (r) => r.perf?.["1M"], render: (r) => <Pct v={r.perf?.["1M"]} dp={1} /> },
             { key: "YTD", label: "YTD", value: (r) => r.perf?.YTD, render: (r) => <Pct v={r.perf?.YTD} dp={1} /> },
-            { key: "1Y", label: "1Y", value: (r) => r.perf?.["1Y"], render: (r) => <Pct v={r.perf?.["1Y"]} dp={1} /> },
-            { key: "spark", label: "3M", render: (r) => <Spark data={r.spark} w={56} /> },
+            { key: "1Y", hide: "m", label: "1Y", value: (r) => r.perf?.["1Y"], render: (r) => <Pct v={r.perf?.["1Y"]} dp={1} /> },
+            { key: "spark", hide: "l", label: "3M", render: (r) => <Spark data={r.spark} w={56} /> },
           ]} />
         )}
-        <div className="section-title px-1 mt-2">Physical spot reference (EIA via FRED, daily, published with lag)</div>
+        <div className="section-title px-2 mt-2">Physical spot reference (EIA via FRED, daily, published with lag)</div>
         {s.isError ? <ErrorState error={s.error} /> : (
           <table className="dt">
             <thead><tr><th className="l">Spot series</th><th className="l">Unit</th><th>Value</th><th>Date</th><th>2Y</th></tr></thead>
