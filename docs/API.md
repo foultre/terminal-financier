@@ -21,7 +21,8 @@ Erreurs : `400` paramètre invalide · `404` ressource inconnue / non couverte (
 | GET | `/api/sources` | Registre des sources : couverture, quotas, conditions, santé (appels, échecs, latence, dernière erreur) |
 | POST | `/api/cache/clear` | Vide le cache (`{"prefix": ""}`) |
 | GET/PUT | `/api/settings/{key}` | Réglages clé/valeur (ex. `watchlist`) |
-| GET | `/api/briefing` | Briefing automatique (faits / calculs / interprétations étiquetés) |
+| GET | `/api/briefing` | Briefing automatique : `headline`, `regions`, 8 chiffres clés (`key`), mouvements inhabituels, et `statements` (faits / calculs / interprétations étiquetés) |
+| GET | `/api/briefing/agenda` | Les 3 prochains événements importants et 3 titres à lire |
 
 ## Marchés
 | GET | Route | Paramètres |

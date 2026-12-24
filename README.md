@@ -87,7 +87,7 @@ Ouvrez `.env` avec un éditeur de texte. Une seule ligne est vraiment recommand�
 | Variable | À quoi elle sert |
 |---|---|
 | `TF_SEC_USER_AGENT` | La SEC (gendarme boursier américain) demande que chaque outil donne une adresse mail de contact. Mettez **la vôtre**, par exemple `TerminalFinancier/1.0 vous@exemple.fr`. Sans elle, les états financiers américains peuvent être refusés. |
-| `TF_FRED_API_KEY` | Facultatif. Clé gratuite FRED : ajoute des informations sur les séries macro. Tout marche sans. |
+| `TF_FRED_API_KEY` | Facultatif, sans effet pour le moment : les séries FRED sont lues sans clé. |
 | Les autres (`TF_PORT`, `TF_DATA_DIR`…) | Facultatifs, les valeurs par défaut conviennent. |
 
 **Ne publiez jamais votre fichier `.env`** (il est déjà exclu par `.gitignore`).
@@ -205,7 +205,7 @@ The first start takes a few minutes (dependencies are installed). The script als
 | Variable | What it is for |
 |---|---|
 | `TF_SEC_USER_AGENT` | The SEC asks every tool to give a contact e-mail. Put **your own**, e.g. `TerminalFinancier/1.0 you@example.org`. Without it, US filings may be refused. |
-| `TF_FRED_API_KEY` | Optional free FRED key: adds metadata to macro series. Everything works without it. |
+| `TF_FRED_API_KEY` | Optional, no effect for now: FRED series are read without a key. |
 | Others (`TF_PORT`, `TF_DATA_DIR`…) | Optional, defaults are fine. |
 
 **Never publish your `.env` file** (it is already excluded by `.gitignore`).

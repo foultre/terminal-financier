@@ -6,7 +6,7 @@
 ┌──────────────────────────── Navigateur (http://127.0.0.1:8000) ────────────────────────────┐
 │  React 18 + TypeScript (Vite)                                                              │
 │  ┌ TopBar ─ horloges, alertes ┐ ┌ TickerTape ┐ ┌ CommandBar (parseur + autocomplétion) ┐    │
-│  ┌ NavBar ┐ ┌ WorkspaceTabs ┐ ┌ WorkspaceGrid (react-grid-layout, 24 colonnes) ┐ StatusBar  │
+│  ┌ NavBar ┐ ┌ WorkspaceBar  ┐ ┌ WorkspaceGrid (react-grid-layout, 24 colonnes) ┐ StatusBar  │
 │               Panel ─► Widget (lazy) ─► useEnv() ─► TanStack Query ─► /api/...             │
 │  Zustand : espaces de travail, groupes de liaison A–D, historique ─► localStorage + /api    │
 └──────────────────────────────────────────┬─────────────────────────────────────────────────┘
@@ -43,7 +43,7 @@ relaie `/api` vers FastAPI (port 8000).
 | Données | **TanStack Query** | Cache client, rafraîchissement périodique, conservation des données pendant le rechargement |
 | API | **FastAPI** + httpx async | Asynchrone (dizaines d'appels concurrents), validation, OpenAPI auto (`/docs`) |
 | Stockage | **SQLite** (WAL) | Zéro administration, transactionnel, sauvegarde = copier `data/terminal.db`. PostgreSQL inutile pour un usage personnel |
-| Cache | Mémoire + table SQLite | Pas de Redis : un seul processus ; la copie SQLite sert de secours « stale » après redémarrage |
+| Cache | Mémoire + table SQLite | Pas de Redis : un seul processus ; la copie SQLite est relue au redémarrage, et sert de secours « stale » |
 | Temps réel | Interrogation périodique (15–60 s) | Les sources gratuites sont différées : un WebSocket n'apporterait pas de fraîcheur réelle |
 | Calculs | numpy (serveur) ; TypeScript pur (valorisation, client) | Valorisation recalculée instantanément à chaque saisie |
 
@@ -67,7 +67,7 @@ frontend/
     lib/                 api.ts · hooks.ts · format.ts · commands.ts · navigate.ts · valuation.ts (+ tests)
     state/store.ts       Zustand
     workspace/           presets.ts · WorkspaceGrid.tsx · sync.ts
-    components/          shell/ (TopBar, TickerTape, CommandBar, NavBar, WorkspaceTabs, StatusBar, Help, Panel)
+    components/          shell/ (TopBar, TickerTape, CommandBar, NavBar, WorkspaceBar, StatusBar, Help, Panel)
                          ui/ (DataTable, SourceBadge, Spark, Tabs, Num, States) · charts/ (PriceChart, EChart)
     widgets/             28 panneaux + registry.ts
   e2e/                   test de navigation dans un vrai navigateur
@@ -94,6 +94,10 @@ concurrentes → stockage mémoire + SQLite. En cas d'échec, la dernière copie
 sans copie, l'erreur remonte (HTTP 503 explicite). TTL typiques : cotations 30 s, historiques 30 min,
 fondamentaux 6 h, macro 3–24 h selon la fréquence.
 
+Au redémarrage, une valeur encore fraîche est relue dans SQLite. Pour les données lentes (durée de vie d'au moins
+1 h), une valeur expirée depuis moins de 7 jours est servie tout de suite et rafraîchie en arrière-plan ; le compteur
+`refreshed` de `/api/health` signale à l'interface qu'elle peut recharger.
+
 ### Provenance (`core/provenance.py`)
 Toute réponse = `{data, provenance, errors}`. `provenance` contient `source`, `source_url`, `fetched_at`,
 `as_of`, `timeliness` (realtime / delayed / eod / historical / reference), `delay_minutes`, `frequency`, `unit`,
@@ -114,7 +118,7 @@ recherche de titres (`/api/market/search`, débouncée, mise en cache 1 h).
 
 ## 6. Espaces de travail
 
-- Grille de 24 colonnes, lignes de 22 px ; panneaux déplaçables par leur barre de titre, redimensionnables.
+- Grille de 24 colonnes, lignes de 26 px ; panneaux déplaçables par leur barre de titre, redimensionnables.
 - 14 préréglages (Daily Briefing, Global Markets, Equity Research, Macro Research, Fixed Income, Crypto, Portfolio,
   ETF, FX & Commodities, News, Calendar, Central Banks, Valuation, Alerts & Sources) ; « Save as » crée une copie
   personnelle ; « Reset » restaure un préréglage.
@@ -138,3 +142,14 @@ recherche de titres (`/api/market/search`, débouncée, mise en cache 1 h).
 Le `Dockerfile` construit une image unique (build Node → image Python). Pour un hébergement distant il faudrait
 ajouter une authentification (le terminal est conçu mono-utilisateur, sans comptes) et, en cas de forte charge,
 remplacer SQLite par PostgreSQL dans `core/db.py` (seul module qui accède à la base).
+
+## 9. Règles d'interface
+
+- **Lisibilité** : Inter 14 px (13 px dans les tableaux, jamais moins de 12 px), IBM Plex Mono pour les codes et les
+  commandes. Le gris le plus discret garde un contraste d'au moins 5:1.
+- **Orange = ce qui est actif** (page, onglet, panneau ciblé). Vert / rouge = sens de la variation ; dans le tableau
+  macro, bonne ou mauvaise nouvelle (`POLARITY` dans `macro_catalog.py`).
+- **Une seule navigation** : le menu de gauche. Les espaces personnels y sont ajoutés en bas.
+- **Panneaux étroits** : les colonnes les moins utiles disparaissent (`hide` dans `DataTable`) au lieu de défiler.
+- **Refonte d'un préréglage** : augmenter son `rev` dans `presets.ts`. Les copies enregistrées sont remplacées ; celles
+  que l'utilisateur a modifiées restent disponibles sous le nom « … (previous) ».
